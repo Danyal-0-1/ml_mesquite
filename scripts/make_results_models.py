@@ -4,9 +4,10 @@
     python scripts/make_results_models.py --max-sessions 2   # a quick check of the pipeline
 
 For each trained per-pod model (``$MESQ_OUTPUT_DIR/models/<name>.pt``):
-1. predictions are cached once per session of the validation and the test split (``$MESQ_OUTPUT_DIR/predictions``);
+1. predictions are cached once per session of the validation and the test split
+   (``$MESQ_OUTPUT_DIR/predictions/<checkpoint stem>``, so ``--ckpt-suffix`` never reuses another checkpoint's);
 2. one kappa scale is fitted on the **validation** split (temperature scaling) and saved next to the checkpoint
-   (``<name>.calibration.json``), where the scoring wrapper reads it; nothing is fitted on the test split;
+   (``<checkpoint stem>.calibration.json``), where the scoring wrapper reads it; nothing is fitted on the test split;
 3. the paper's tables are computed on both splits (Section 10 of final_paper): ε per pod, the derived δ per joint
    type (H3), coverage and reliability (H5), per pod far and near the pelvis (H7), the strata, selective risk;
 4. the baselines come from ``make_results_step3.py`` (``results_step3/<dataset>/baselines_<split>.csv`` and, for
@@ -177,12 +178,12 @@ def main() -> int:
         cfg = load_checkpoint(ckpt)["cfg"]
         infos[label] = {"checkpoint": ckpt.name, "cfg": {k: v for k, v in cfg.items() if k in keys}}
         for split in ("val", "test"):
-            pdir = output_dir() / "predictions" / f"{name}{tag}" / split
+            pdir = output_dir() / "predictions" / f"{ckpt.stem}{tag}" / split  # one cache per checkpoint
             ev.cache_predictions(model, root, split, pdir, args.max_sessions)
             errs[(label, split)] = ev.load_split(root, split, pdir, args.max_sessions)
         scales[label] = ev.fit_kappa_scale(errs[(label, "val")].err_deg, errs[(label, "val")].kappa)
         if not quick:
-            ckpt.with_name(name + ".calibration.json").write_text(json.dumps(
+            ckpt.with_name(ckpt.stem + ".calibration.json").write_text(json.dumps(
                 {"kappa_scale": scales[label], "fitted_on": "val", "cells": int(errs[(label, "val")].err_deg.size),
                  "method": "maximum likelihood of one kappa scale, direction fixed (temperature scaling)",
                  "date": dt.date.today().isoformat()}, indent=1), encoding="utf-8")
