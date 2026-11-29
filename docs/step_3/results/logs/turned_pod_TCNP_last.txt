@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.1.1, pluggy-1.7.0 -- <repo>/../mesquite_work/venv/bin/python
+hypothesis profile 'default'
+rootdir: <repo>
+configfile: pyproject.toml
+plugins: hypothesis-6.170.8
+collecting ... collected 14 items / 13 deselected / 1 selected
+
+tests/test_model_kit.py::test_a_trained_tcn_p_follows_one_pod_turned_alone FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_a_trained_tcn_p_follows_one_pod_turned_alone _______________
+
+    @pytest.mark.amass
+    def test_a_trained_tcn_p_follows_one_pod_turned_alone():
+        """§7.4: a trained TCN-P (a contract model, ``MESQ_TEST_TCNP=module:Class``, target "eps") shifts the turned pod's
+        ε̂ by the turn and no other pod's: turning pod i's reports by Y(γ) makes ψ_i - γ its north, so ε_i moves by -γ;
+        within 2° at γ = 30°, 90° and 180° (median over the session's last half)."""
+        spec = os.environ.get("MESQ_TEST_TCNP")
+        if not spec:
+            pytest.skip("set MESQ_TEST_TCNP=module:Class to a trained per-pod model")
+        from mesqsim.conventions import wrap_rad
+        from mesqsim.learn.scorer import load_model
+    
+        model = load_model(spec)
+        assert model.target == "eps"
+        base = np.asarray(model.predict(_turned_features()).theta_rad)
+        half = slice(base.shape[0] // 2, None)
+        for gamma in np.deg2rad([30.0, 90.0, 180.0]):
+            out = np.asarray(model.predict(_turned_features(pod=10, gamma=gamma)).theta_rad)
+            shift = np.median(wrap_rad(out[half, 10] - base[half, 10] + gamma))
+>           assert abs(np.rad2deg(shift)) < 2.0, np.rad2deg(gamma)
+E           AssertionError: np.float64(29.999999999999996)
+E           assert np.float64(4.250061288344892) < 2.0
+E            +  where np.float64(4.250061288344892) = abs(np.float64(4.250061288344892))
+E            +    where np.float64(4.250061288344892) = <ufunc 'rad2deg'>(np.float64(0.07417756289317046))
+E            +      where <ufunc 'rad2deg'> = np.rad2deg
+
+tests/test_model_kit.py:258: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_model_kit.py::test_a_trained_tcn_p_follows_one_pod_turned_alone
+======================= 1 failed, 13 deselected in 8.98s =======================

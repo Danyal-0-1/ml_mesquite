@@ -1,0 +1,5 @@
+mesqsim.learn.models:TCNEVFP on twin_v1/test: 2,504,962 steps; |error| median 10.99°, mean 21.88°, P95 95.63°
+  on the joints (δ̂ = ε̂_c - ε̂_p): median 11.88°
+  16.0 µs per 32 Hz step on x86_64; causality error 0.0e+00 rad
+  coverage: 68 % interval 76.5 %, 95 % interval 94.1 % (κ = 0 claims a uniform error); median of the most confident steps kept: 100% 10.99°, 80% 9.05°, 50% 7.27°, 20% 5.52°
+wrote $MESQ_OUTPUT_DIR/scores/mesqsim.learn.models-TCNEVFP__twin_v1__test

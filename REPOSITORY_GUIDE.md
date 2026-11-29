@@ -220,3 +220,10 @@ evidence and a learned von Mises filter. It ends with the references to watch an
   [docs/step_3/results/](docs/step_3/results/README.md).
 - **The baselines.** Their summary tables are copied there, in
   [baselines/](docs/step_3/results/baselines/RESULTS_val_baselines.md).
+- **The results.** The first full runs (seed 0, on the RTX 3080 Ti laptop) are interpreted in
+  [docs/step_3/results/README.md](docs/step_3/results/README.md). The generated tables are in
+  [RESULTS_MODELS.md](docs/step_3/results/RESULTS_MODELS.md) for the kept checkpoints (the headline) and in
+  [last_weights/](docs/step_3/results/last_weights/RESULTS_MODELS.md) for the last weights. The training logs and
+  histories, the official scorer's output, the turned-pod test and the split check
+  ([split_check.py](docs/step_3/results/logs/split_check.py)) are in
+  [logs/](docs/step_3/results/logs/split_check.txt).

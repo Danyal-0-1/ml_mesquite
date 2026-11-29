@@ -1,0 +1,57 @@
+{
+ "kappa_scales": {
+  "TCN-P": 0.6760605908864205,
+  "TCN-EVF": 0.2255521729310526
+ },
+ "turned_pod": {
+  "TCN-P": {
+   "30": -7.782653725600352,
+   "30_others_max": 0.0,
+   "90": -0.3224763328235973,
+   "90_others_max": 0.0,
+   "180": 2.881422815683169,
+   "180_others_max": 0.0
+  },
+  "TCN-EVF": {
+   "30": -3.6369495332020282e-06,
+   "30_others_max": 0.0,
+   "90": 1.1966746152364779e-06,
+   "90_others_max": 0.0,
+   "180": 1.1105122057492897e-06,
+   "180_others_max": 0.0
+  }
+ },
+ "run": "Run: 2026-11-29T15:03:32; mesquite-Alienware-m15-R7 (x86_64, Python 3.11.15); 492 s.",
+ "models": {
+  "TCN-P": {
+   "checkpoint": "tcnp_part1_seed0.pt",
+   "cfg": {
+    "epochs": 24,
+    "cos_epochs": 2,
+    "lr": 0.0005,
+    "val_every": 200,
+    "patience": 10000,
+    "schedule": "cosine",
+    "warmup_steps": 500,
+    "select": "nll_scaled",
+    "train_windows": 54153,
+    "train_sessions": 519
+   }
+  },
+  "TCN-EVF": {
+   "checkpoint": "evf_part1_seed0.pt",
+   "cfg": {
+    "epochs": 24,
+    "cos_epochs": 2,
+    "lr": 0.0005,
+    "val_every": 200,
+    "patience": 10000,
+    "schedule": "cosine",
+    "warmup_steps": 500,
+    "select": "nll_scaled",
+    "train_windows": 54153,
+    "train_sessions": 519
+   }
+  }
+ }
+}

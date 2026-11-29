@@ -1,0 +1,6 @@
+[W1129 15:14:25.869744135 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 245366784 bytes (free: 238878720, total: 16737042432).
+mesqsim.learn.models:TCNP on twin_v1/val: 3,037,218 steps; |error| median 17.79°, mean 43.82°, P95 167.21°
+  on the joints (δ̂ = ε̂_c - ε̂_p): median 20.94°
+  6.2 µs per 32 Hz step on x86_64; causality error 0.0e+00 rad
+  coverage: 68 % interval 82.7 %, 95 % interval 94.4 % (κ = 0 claims a uniform error); median of the most confident steps kept: 100% 17.79°, 80% 14.30°, 50% 10.90°, 20% 8.82°
+wrote $MESQ_OUTPUT_DIR/scores/mesqsim.learn.models-TCNP__twin_v1__val

@@ -1,0 +1,29 @@
+dataset: twin_v1, 665 sessions in index.parquet
+sessions per split: {'train': 519, 'val': 74, 'test': 72}
+subjects per split (keyed subset/subject): {'train': 173, 'val': 37, 'test': 36}
+subjects in both train and val: 0
+subjects in both train and test: 0
+subjects in both val and test: 0
+HDF5 shards: 84; shards holding sessions of two splits: 0
+WindowDataset(split='train', part=None, sessions=519, windows=54153): windows by the split of their session: {'train': 54153}
+WindowDataset(split='val', part=None, sessions=74, windows=9400): windows by the split of their session: {'val': 9400}
+sessions shared by the train and val loaders: 0
+the 1,000 fixed validation windows: 1000 distinct, from 74 sessions; by split: {'val': 1000}
+mesqsim/learn/models.py: mentions of targets, y_eps, y_delta, valid_eps, read_targets: {'targets': 0, 'y_eps': 0, 'y_delta': 0, 'valid_eps': 0, 'read_targets': 0}
+mesqsim/learn/loss.py: mentions of targets, y_eps, y_delta, valid_eps, read_targets: {'targets': 0, 'y_eps': 0, 'y_delta': 0, 'valid_eps': 0, 'read_targets': 0}
+
+PASS  subjects 173 / 37 / 36
+PASS  no subject in both train and val
+PASS  no subject in both train and test
+PASS  no subject in both val and test
+PASS  no shard holds two splits
+PASS  WindowDataset(root, 'train') yields 54,153 windows
+PASS  every train window comes from a train session
+PASS  WindowDataset(root, 'val') yields 9,400 windows
+PASS  every val window comes from a val session
+PASS  no session in both loaders
+PASS  the 1,000 fixed validation windows are validation windows
+PASS  mesqsim/learn/models.py never mentions a label
+PASS  mesqsim/learn/loss.py never mentions a label
+
+split check: all 13 checks pass

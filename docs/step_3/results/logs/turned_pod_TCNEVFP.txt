@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.1.1, pluggy-1.7.0 -- <repo>/../mesquite_work/venv/bin/python
+hypothesis profile 'default'
+rootdir: <repo>
+configfile: pyproject.toml
+plugins: hypothesis-6.170.8
+collecting ... collected 14 items / 13 deselected / 1 selected
+
+tests/test_model_kit.py::test_a_trained_tcn_p_follows_one_pod_turned_alone PASSED [100%]
+
+======================= 1 passed, 13 deselected in 7.63s =======================

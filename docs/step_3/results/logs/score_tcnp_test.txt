@@ -1,0 +1,5 @@
+mesqsim.learn.models:TCNP on twin_v1/test: 2,504,962 steps; |error| median 20.58°, mean 41.32°, P95 146.74°
+  on the joints (δ̂ = ε̂_c - ε̂_p): median 19.19°
+  5.7 µs per 32 Hz step on x86_64; causality error 0.0e+00 rad
+  coverage: 68 % interval 67.0 %, 95 % interval 92.6 % (κ = 0 claims a uniform error); median of the most confident steps kept: 100% 20.58°, 80% 16.29°, 50% 12.42°, 20% 11.25°
+wrote $MESQ_OUTPUT_DIR/scores/mesqsim.learn.models-TCNP__twin_v1__test

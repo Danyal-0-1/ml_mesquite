@@ -2686,3 +2686,70 @@ test baselines of `docs/RESULTS_STEP3.md` digit for digit. `--split val` gave th
 - 173, 37 and 36 subjects in the three splits, with none and no shard shared.
 - Each loader's windows all come from its own split, and the 1,000 fixed windows are validation windows.
 - `models.py` and `loss.py` never read a label.
+
+## 2026-11-29 · The full runs on the RTX 3080 Ti laptop, and the results
+
+**Request.** The person running the session pasted the master prompt written on the Mac ("train and evaluate the
+Mesquite models on this laptop's GPU, exactly as planned on the Mac") and asked for the models to be run.
+
+**The machine.** It is not Windows, as the prompt assumed. It is an Alienware m15 R7 on Ubuntu 24.04.5: i7-12700H,
+62 GB RAM, RTX 3080 Ti Laptop 16 GB, driver 595.99.02, CUDA 13.2. The Windows steps were done the Linux way:
+- **Environment:** a venv in `../mesquite_work/venv`, Python 3.11.15 (uv); torch 2.14.1+cu132 from the cu132
+  index, then requirements.txt without its `--extra-index-url` and `torch==` lines.
+- **Variables:** in `../mesquite_work/mesq_env.sh`, sourced from `~/.bashrc` (both outside the repository).
+- **Power:** AC; power profile `performance` (it was `balanced`). GNOME's automatic suspend was already off, and each
+  run held a `systemd-inhibit` lock on sleep and the lid switch.
+
+**Commit and push.**
+- `dddcbc9` on `s3-models-training`, pushed, with Danyal's two unpushed local commits `130e391` and `00a9567`.
+- `claude_memory/` (the Mac's notes, carried by the zip) was left untracked.
+
+**Checks before training.**
+- `verify-dataset --recompute 0` passed: 665 sessions, 88 files re-hashed, 0 bad hashes.
+- The model-kit tests: 41 passed, 1 skipped; ruff clean.
+- The split check `docs/step_3/results/logs/split_check.py` passed 13 of 13.
+
+**Smoke runs** (`--part 16`, 1 epoch, validation every 25 steps; `seconds=` at step 75).
+- 8 workers were fastest: 16.47 and 16.90 s, against 17.01 s for 6 and 18.43 s for 4.
+- `--amp`: 17.15 s, not faster, so the full runs are float32.
+- Both models also ran 2 short epochs through the cos-to-NLL switch on CUDA.
+
+**The full runs.** The final protocol, unchanged, with `--device cuda --persistent --workers 8`.
+- **Order:** TCN-P alone kept the GPU busy 90.7 % of the time (4 min of 2-s samples), so the two ran one after the
+  other. The second started automatically after the first's `done:`.
+- **TCN-P:** 12:03 to 13:09, 65.7 min, 0.0969 s per step. **TCN-EVF:** 13:09 to 14:44, 94.4 min, 0.1393 s per step.
+- No loader warning and no traceback.
+- **Kept checks** (lowest scaled validation NLL): TCN-P at step 6,200 (median 21.68° on the 1,000 windows), TCN-EVF
+  at step 22,400 (12.11°). TCN-P's scaled NLL rose after step 6,200 while its median kept falling, to 18.10° at the
+  last step.
+
+**A decision, before the test split was opened.** Asked which checkpoints to score, the person running the session
+chose the kept checkpoints as the headline, and the last weights of both runs as a second set.
+
+**Two fixes to the results script**, each committed separately and pushed:
+- `2b23b2d`: the prediction cache and the κ-scale file are keyed on the checkpoint. Before, `--ckpt-suffix _last`
+  would have reused the kept checkpoint's cached predictions.
+- `ba8c874`: `kept_check` in `mesqsim/learn/train.py`. Under `select=nll_scaled`, the runs table and the
+  training-curve figure had shown a cos-phase check as the kept one. Test added.
+- The first results launch was stopped once its predictions were cached, before it wrote any table. The relaunch on
+  `ba8c874` reused the caches (8 and 9 min).
+
+**The results** (twin `5de4440cd537`, AMASS motion; [docs/step_3/results/](docs/step_3/results/README.md)):
+- **ε, test median:** TCN-EVF 10.99°, TCN-P 20.58°, RIGID+GEO 29.69°.
+- **δ, all joints:** TCN-EVF 11.88°, GEO-ID 13.61°, TCN-P 19.19°.
+- **Paired contrasts** over the 36 test subjects, Holm-adjusted p:
+  - TCN-EVF − RIGID+GEO: −24.93° (0.0005);
+  - TCN-EVF − TCN-P: −20.95° (0.0005);
+  - TCN-P − RIGID+GEO: −3.97° (0.95);
+  - on δ, TCN-EVF − GEO-ID: −7.58° (0.0456).
+- **Coverage of the 95 % interval** after the validation κ scale, on test: 92.6 % (TCN-P), 94.1 % (TCN-EVF).
+- **The turned-pod test** (AMASS is on this laptop): TCN-EVF passes; TCN-P fails, at −7.78° for γ = 30°.
+- **The official scorer** (`score-model`, 8 runs: 2 models, 2 checkpoint sets, 2 splits) matches the generated
+  tables to the digit, with a causality error of 0 rad in all eight.
+  - Two of the parallel last-weights runs printed a CUDA allocator OOM warning, retried and finished normally.
+
+**Where.**
+- In git: `docs/step_3/results/` — `README.md` (the interpretation), `RESULTS_MODELS.md`, `figures/`, `tables/`,
+  `last_weights/`, and `logs/` (training logs and histories with home paths replaced, scorer outputs, turned-pod
+  test, split check).
+- Not in git: the checkpoints, the predictions and the score folders stay under `$MESQ_OUTPUT_DIR`.
