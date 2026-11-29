@@ -81,6 +81,22 @@ def test_selection_by_the_scaled_nll(tmp_path):
     assert nll_rows[0]["best"] == nll_rows[0]["val_nll_scaled"] and (tmp_path / "r_last.pt").is_file()
 
 
+def test_the_kept_check_follows_the_runs_own_selection_rule():
+    # the shape of TCN-P's 2026-11-29 run: the scaled NLL is best early, the raw NLL and the median late
+    rows = [("cos", 0.60, 9.0, 9.0, 40.0), ("cos", 0.45, 8.0, 8.0, 25.0),
+            ("nll", 0.44, 2.0, 1.20, 23.0), ("nll", 0.43, 1.5, 1.10, 21.7), ("nll", 0.43, 1.2, 1.40, 18.1)]
+    h, best = [], {"cos": math.inf, "nll": math.inf}
+    for i, (ph, cos, nll, nll_scaled, med) in enumerate(rows):
+        score = {"cos": cos, "nll": nll_scaled}[ph]  # a run with select="nll_scaled"
+        best[ph] = min(best[ph], score)
+        h.append({"step": 100 * (i + 1), "phase": ph, "val_cos": cos, "val_nll": nll, "val_nll_scaled": nll_scaled,
+                  "val_median_deg": med, "best": best[ph]})
+    # the earlier rule (best == the raw NLL) matched no NLL check and fell back to the cos phase's step 200
+    assert train_mod.kept_check(h, "nll_scaled")["step"] == 400
+    assert train_mod.kept_check(h, "nll_scaled", "cos")["step"] == 200
+    assert train_mod.kept_check([], "nll_scaled") is None and train_mod.kept_check(h[:2], "nll", "nll") is None
+
+
 def test_bfloat16_autocast_trains():
     torch.manual_seed(0)
     h = train_mod.train(models.PodTCN(25), [_batch()], [_batch()],

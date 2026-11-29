@@ -28,7 +28,7 @@ from ..paths import REPO_ROOT
 from .loss import cos_loss, split_output, von_mises_nll
 
 __all__ = ["DEFAULTS", "SELECT", "batch_loss", "evaluate", "scaled_nll", "save_checkpoint", "load_checkpoint",
-           "lr_factor", "train"]
+           "lr_factor", "kept_check", "train"]
 
 DEFAULTS = {"weight_decay": 1e-2, "grad_clip_norm": 1.0, "val_every": 200, "patience": 3, "device": "cpu",
             "save_to": None, "verbose": False, "schedule": None, "warmup_steps": 0, "min_lr_ratio": 0.02,
@@ -38,6 +38,18 @@ SELECT = {"nll": "val_nll", "nll_scaled": "val_nll_scaled", "median": "val_media
 """What the NLL phase keeps the best weights by: the raw validation NLL (the course), the NLL after the kappa scale
 is fitted on validation (the long runs of 2026-11-29: the confidence is recalibrated that way before use), or the
 validation median error."""
+
+
+def kept_check(history: list[dict], select: str = "nll", phase: str | None = None) -> dict | None:
+    """The history row whose weights the run kept for ``phase`` (default: its last phase), under the run's own rule
+    (the cos loss in the cos phase, ``SELECT[select]`` in the NLL phase): the first check that reached the phase's
+    final best score, as :func:`train` saves on a strict improvement. None if the phase has no check."""
+    phase = phase or (history[-1]["phase"] if history else None)
+    rows = [r for r in history if r["phase"] == phase]
+    if not rows:
+        return None
+    key = "val_cos" if phase == "cos" else SELECT[select]
+    return next((r for r in rows if r[key] == rows[-1]["best"]), None)
 
 
 def _forward(model: nn.Module, x: Tensor, amp: bool) -> Tensor:

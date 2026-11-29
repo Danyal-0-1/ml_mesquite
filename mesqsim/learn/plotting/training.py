@@ -8,19 +8,22 @@ import numpy as np
 
 from ... import plotstyle
 from ...plotstyle import INK_2, MUTED, SERIES, plt
+from ..train import kept_check
 
 
 def _switch(rows: list[dict]) -> int | None:
     return next((r["step"] for r in rows if r["phase"] == "nll"), None)
 
 
-def training_curves(history: list[dict], title: str, path: Path) -> Path:
+def training_curves(history: list[dict], title: str, path: Path, select: str = "nll") -> Path:
     """Four panels against the step: the training loss, the validation cos loss, the validation NLL and the
-    validation median error; the switch from the cos loss to the NLL is marked, the learning rate shaded."""
+    validation median error; the switch from the cos loss to the NLL is marked, the learning rate shaded, and the
+    kept check under the run's own selection rule ``select`` (mesqsim.learn.train.SELECT) drawn in green."""
     plotstyle.apply()
     step = np.array([r["step"] for r in history])
     phase = np.array([r["phase"] for r in history])
     sw = _switch(history)
+    kept = kept_check(history, select)
     fig, axes = plt.subplots(2, 2, figsize=(10, 6.4), sharex=True)
     panels = [("train_loss", "training loss (cos, then NLL)"), ("val_cos", "validation cos loss"),
               ("val_nll", "validation NLL"), ("val_median_deg", "validation median error (deg)")]
@@ -38,10 +41,8 @@ def training_curves(history: list[dict], title: str, path: Path) -> Path:
         if sw is not None:
             ax.axvline(sw, color=INK_2, ls="--", lw=0.8)
         ax.set_title(label)
-        best = [r["step"] for r in history if r["best"] == (r["val_nll"] if r["phase"] == "nll" else r["val_cos"])]
-        if key.startswith("val") and best:
-            last = best[-1]
-            ax.axvline(last, color=SERIES[2], lw=0.8, alpha=0.6)
+        if key.startswith("val") and kept is not None:
+            ax.axvline(kept["step"], color=SERIES[2], lw=0.8, alpha=0.6)
     ax_lr = axes[0, 0].twinx()
     ax_lr.plot(step, [r.get("lr", np.nan) for r in history], color=MUTED, lw=0.8)
     ax_lr.set_ylabel("learning rate", color=MUTED)

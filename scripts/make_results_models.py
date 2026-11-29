@@ -40,7 +40,7 @@ from mesqsim.conventions import vm_halfwidth_rad, wrap_rad  # noqa: E402
 from mesqsim.learn import evaluation as ev  # noqa: E402
 from mesqsim.learn import plotting  # noqa: E402
 from mesqsim.learn.models import TCNEVFP, TCNP  # noqa: E402
-from mesqsim.learn.train import load_checkpoint  # noqa: E402
+from mesqsim.learn.train import kept_check, load_checkpoint  # noqa: E402
 from mesqsim.paths import output_dir  # noqa: E402
 from mesqsim.twin.config import load_twin_config  # noqa: E402
 
@@ -174,7 +174,7 @@ def main() -> int:
         hist_path = ckpt.with_name(f"{name}.history.json")
         histories[label] = json.loads(hist_path.read_text(encoding="utf-8")) if hist_path.is_file() else []
         keys = ("epochs", "cos_epochs", "lr", "schedule", "warmup_steps", "patience", "val_every", "train_windows",
-                "train_sessions")
+                "train_sessions", "select")
         cfg = load_checkpoint(ckpt)["cfg"]
         infos[label] = {"checkpoint": ckpt.name, "cfg": {k: v for k, v in cfg.items() if k in keys}}
         for split in ("val", "test"):
@@ -272,7 +272,8 @@ def main() -> int:
     for label in labels:
         if histories[label]:
             fig_list.append(plotting.training_curves(histories[label], label,
-                                                     figs / f"training_{label.lower().replace('-', '')}{tag}.png"))
+                                                     figs / f"training_{label.lower().replace('-', '')}{tag}.png",
+                                                     select=infos[label]["cfg"].get("select", "nll")))
     if len([h for h in histories.values() if h]) > 1:
         fig_list.append(plotting.validation_comparison(histories, figs / f"training_validation{tag}.png"))
     for split in ("val", "test"):
@@ -318,14 +319,18 @@ def main() -> int:
     rows = []
     for label in labels:
         h = histories[label]
-        kept = [r for r in h if r["best"] == (r["val_nll"] if r["phase"] == "nll" else r["val_cos"])]
-        k = kept[-1] if kept else {}
         c = infos[label]["cfg"]
-        rows.append([label, c.get("train_sessions"), c.get("train_windows"), c.get("epochs"), c.get("lr"),
-                     len(h), h[-1]["step"] if h else "–", f"{h[-1]['seconds'] / 3600:.2f} h" if h else "–",
-                     k.get("step", "–"), f2(k.get("val_median_deg")), f2(k.get("val_nll"))])
-    doc += [md_table(["model", "train sessions", "train windows", "max epochs", "peak lr", "checks", "last step",
-                      "wall clock", "kept step", "val median at kept", "val NLL at kept"], rows), ""]
+        if args.ckpt_suffix == "_last":  # the history row of the checkpoint evaluated here
+            k = h[-1] if h else {}
+        else:
+            k = kept_check(h, c.get("select", "nll"), "cos" if args.ckpt_suffix == "_cos" else None) or {}
+        rows.append([label, infos[label]["checkpoint"], c.get("train_sessions"), c.get("train_windows"),
+                     c.get("epochs"), c.get("lr"), c.get("select", "nll"), len(h), h[-1]["step"] if h else "–",
+                     f"{h[-1]['seconds'] / 3600:.2f} h" if h else "–", k.get("step", "–"),
+                     f2(k.get("val_median_deg")), f2(k.get("val_nll")), f2(k.get("val_nll_scaled"))])
+    doc += [md_table(["model", "checkpoint", "train sessions", "train windows", "max epochs", "peak lr", "selection",
+                      "checks", "last step", "wall clock", "checkpoint step", "val median there", "val NLL there",
+                      "val NLL there, κ scaled"], rows), ""]
     doc += ["## 2. Headline numbers", ""]
     for split in ("val", "test"):
         doc += [f"### {split} split", ""]
