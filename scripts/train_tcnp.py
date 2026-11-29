@@ -74,7 +74,11 @@ def main() -> None:
     p.add_argument("--select", choices=("nll", "nll_scaled", "median"), default="nll",
                    help="what the NLL phase keeps the best weights by (mesqsim.learn.train.SELECT)")
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--device", default="mps" if torch.backends.mps.is_available() else "cpu")
+    p.add_argument("--device", default="cuda" if torch.cuda.is_available() else
+                   "mps" if torch.backends.mps.is_available() else "cpu")
+    p.add_argument("--persistent", action="store_true",
+                   help="keep the data workers between epochs and checks (recommended on CUDA; off on the Mac)")
+    p.add_argument("--amp", action="store_true", help="bfloat16 autocast for the forward pass; losses in float32")
     p.add_argument("--val-every", type=int, default=200)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--tag", default="", help="appended to the run's name")
@@ -86,7 +90,12 @@ def main() -> None:
     val_ds = WindowDataset(root, "val")
     keep = np.sort(np.random.default_rng(0).choice(len(val_ds), VAL_WINDOWS, replace=False)).tolist()
     assert not set(train_ds.shard_of) & set(val_ds.shard_of), "a session in both splits"
-    common = {"batch_size": 32, "collate_fn": collate, "num_workers": a.workers, "persistent_workers": False,
+    if a.device.startswith("cuda"):  # fixed shapes: let cuDNN pick its fastest kernels; TF32 on Ampere and later
+        torch.backends.cudnn.benchmark = True
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+    common = {"batch_size": 32, "collate_fn": collate, "num_workers": a.workers,
+              "persistent_workers": a.persistent and a.workers > 0, "pin_memory": a.device.startswith("cuda"),
               "timeout": LOADER_TIMEOUT_S if a.workers > 0 else 0}
     train_loader = TorchBatches(DataLoader(train_ds, shuffle=True, generator=torch.Generator().manual_seed(a.seed),
                                            **common), "train")
@@ -95,10 +104,15 @@ def main() -> None:
     torch.manual_seed(a.seed)
     model = build_network(a.model)
     name = f"{a.model}_part{a.part}_seed{a.seed}{a.tag}"
-    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True).stdout.strip()
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True,
+                                text=True).stdout.strip()
+    except OSError:  # no git on this machine
+        commit = ""
     cfg = {"epochs": a.epochs, "cos_epochs": a.cos_epochs, "lr": a.lr, "seed": a.seed, "device": a.device,
            "val_every": a.val_every, "patience": a.patience, "schedule": None if a.schedule == "none" else a.schedule,
-           "warmup_steps": a.warmup, "max_hours": a.max_hours, "select": a.select, "save_to": str(a.out / f"{name}.pt"),
+           "warmup_steps": a.warmup, "max_hours": a.max_hours, "select": a.select, "amp": a.amp,
+           "save_to": str(a.out / f"{name}.pt"),
            "verbose": True, "model": a.model, "part": a.part, "train_windows": len(train_ds),
            "train_sessions": len(train_ds.shard_of), "val_windows": len(keep), "commit": commit,
            "torch": str(torch.__version__), "python": platform.python_version()}

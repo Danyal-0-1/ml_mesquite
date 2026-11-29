@@ -2620,3 +2620,69 @@ the request of the person the rule protects.
 - The overfit and determinism test needs `models.TCN`. It passed in the scratch copy with the reference `TCN`, with
   these two files identical (`cmp`): 4 passed with the loss tests.
 - Until `models.py` defines `TCN`, the kit's network tests fail rather than skip, because the module exists.
+
+## 2026-11-28/29 · The first trained models: `models.py`, the training runs, the evaluation, the results docs
+
+**Request.** Danyal, short of time, asked for the following, with the paper's comparisons, accurate numbers, data that
+are split properly, and full explanations:
+- the rest of `models.py`;
+- training with more epochs and a small learning rate, at the laptop's full capacity;
+- the tests;
+- plotting code next to the model code;
+- results and conclusions in `docs/step_3/results/`.
+
+**Choice.** The exception to CLAUDE.md rule 14 now covers the whole model kit, at the request of the person the rule
+protects.
+
+**What was written.**
+- **`mesqsim/learn/models.py`:** the Lesson 4–5 and Lesson 7 references (`TCN`, `PodTCN`, `TCNEVF` and their parts),
+  plus contract wrappers `TCNP` and `TCNEVFP`.
+  - The wrappers load a checkpoint and an optional `<stem>.calibration.json` (one κ scale fitted on validation).
+  - They build their inputs with the loader's own `pod_inputs`.
+  - TCN-EVF's scan runs on the CPU at whole-session inference.
+- **`mesqsim/learn/train.py`,** extended:
+  - an optional warm-up and cosine schedule, and a wall-clock cap;
+  - a cos phase that runs out of patience moves on to the NLL from its best weights, instead of ending training;
+  - per-phase best checkpoints, the last weights, and the history written at every check;
+  - `select="nll_scaled"`: the NLL phase keeps the check with the lowest validation NLL after a fitted κ scale.
+- **`load_checkpoint`:** `weights_only=True`, allowing torch's version string.
+- **New modules and scripts:**
+  - `mesqsim/learn/evaluation.py`: cached predictions, the κ scale, the strata, the per-subject sums;
+  - `mesqsim/learn/plotting/`: training curves, comparisons, calibration;
+  - `scripts/train_tcnp.py`, the launcher;
+  - `scripts/make_results_models.py`: every table and figure, and `docs/step_3/results/RESULTS_MODELS.md`.
+- **Tests:** `tests/test_models.py`, `test_losses.py`, `test_train.py` and `test_evaluation.py`.
+- **`scripts/make_results_step3.py`** also writes `subjects_<split>.csv` (each baseline's per-subject errors) for
+  the paired contrasts.
+
+**What went wrong on the way, and what it changed** (every launch is kept under `$MESQ_OUTPUT_DIR/models/`).
+1. **Patience 8 with a cosine schedule.** TCN-P early-stopped at step 6,200, under 4 of 24 epochs, at the peak
+   learning rate. The runs now take the full schedule and select the best checkpoint on validation.
+2. **A torch shared-memory timeout.** `RuntimeError: Shared memory manager connection has timed out`, in a worker's
+   queue feeder thread, dropped a batch silently, and both runs hung (a known macOS failure under memory pressure).
+   - Workers returning NumPy batches avoided torch's shared memory, but a 42 MB batch through a macOS pipe was far
+     too slow.
+   - The launcher now keeps torch's fast path, with a 300 s DataLoader timeout: a lost batch ends the epoch early
+     and is logged, and every epoch gets fresh workers.
+3. **The battery.** Overnight the laptop ran on battery. macOS throttled the GPU about 7× (1.53 s against 0.22 s per
+   batch), two runs at once then thrashed unified memory, and the Mac slept for 7 h. On AC power the speed came back.
+   `caffeinate -i -s -w <pid>` now holds the Mac awake for each run.
+4. **The raw validation NLL as the selection rule.** It rose while the validation median kept falling (TCN-P: NLL
+   1.17 to 1.53, median 25° to 20.5°), because κ̂ grew overconfident. Since a κ scale fitted on validation is applied
+   before use, the NLL phase now keeps the check with the lowest validation NLL at the fitted scale.
+
+**The final protocol** (both models, the same; launched 2026-11-29 08:30 on AC power, in parallel, each capped at
+7.5 h):
+- all 519 training sessions; 24 epochs (2 cos, 22 NLL);
+- AdamW, 500 warm-up steps to 5·10⁻⁴, then a cosine decay to 10⁻⁵; clipping at 1;
+- validation on the 1,000 fixed windows every 200 steps; selection by the scale-fitted validation NLL; seed 0.
+
+**The baselines' per-subject errors.** `make_results_step3.py --split test` (7,020 s, 2 workers, niced) reproduced the
+test baselines of `docs/RESULTS_STEP3.md` digit for digit. `--split val` gave the validation baselines:
+- RIGID+GEO: an ε median of 24.59°;
+- GEO-ID: a δ median of 12.97° (hinge 10.41°, 2-DoF 13.91°, 3-DoF 13.45°).
+
+**Separation, checked independently.**
+- 173, 37 and 36 subjects in the three splits, with none and no shard shared.
+- Each loader's windows all come from its own split, and the 1,000 fixed windows are validation windows.
+- `models.py` and `loss.py` never read a label.

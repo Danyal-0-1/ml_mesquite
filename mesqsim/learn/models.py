@@ -208,8 +208,12 @@ def build_network(kind: str) -> nn.Module:
 
 
 def _default_device() -> torch.device:
-    name = os.environ.get("MESQ_DEVICE") or ("mps" if torch.backends.mps.is_available() else "cpu")
-    return torch.device(name)
+    """``MESQ_DEVICE`` if set, else CUDA, else Apple's GPU (MPS), else the CPU."""
+    if os.environ.get("MESQ_DEVICE"):
+        return torch.device(os.environ["MESQ_DEVICE"])
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    return torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
 
 class PodModel:

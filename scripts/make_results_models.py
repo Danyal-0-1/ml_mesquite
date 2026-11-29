@@ -70,8 +70,17 @@ def md_table(header: list[str], rows: list[list]) -> str:
     return "\n".join(out)
 
 
+COMMITTED = ROOT / "docs" / "step_3" / "results" / "baselines"
+"""Copies of make_results_step3.py's summary tables (2026-11-29), for machines without AMASS to recompute them."""
+
+
+def baseline_file(name: str, dataset: str) -> Path:
+    p = output_dir() / "results_step3" / dataset / name
+    return p if p.is_file() else COMMITTED / name
+
+
 def baselines(split: str, dataset: str) -> pd.DataFrame | None:
-    p = output_dir() / "results_step3" / dataset / f"baselines_{split}.csv"
+    p = baseline_file(f"baselines_{split}.csv", dataset)
     return pd.read_csv(p) if p.is_file() else None
 
 
@@ -241,7 +250,7 @@ def main() -> int:
 
     # paired contrasts over subjects (test): the learned models against geometry and each other
     con = None
-    subj_path = output_dir() / "results_step3" / args.dataset / "subjects_test.csv"
+    subj_path = baseline_file("subjects_test.csv", args.dataset)
     if subj_path.is_file() and not quick:
         pooled_like = {"subject": {}}
         sb = pd.read_csv(subj_path)

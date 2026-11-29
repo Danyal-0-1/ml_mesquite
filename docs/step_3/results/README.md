@@ -59,11 +59,14 @@ python scripts/train_tcnp.py --model tcnp --part 1 --epochs 24 --cos-epochs 2 --
     --warmup 500 --patience 8 --max-hours 7.5 --workers 3
 python scripts/train_tcnp.py --model evf  --part 1 --epochs 24 --cos-epochs 2 --lr 5e-4 --schedule cosine \
     --warmup 500 --patience 8 --max-hours 7.5 --workers 3
-# the baselines' per-subject errors (for the paired contrasts)
+# the baselines' per-subject errors (for the paired contrasts); copies are in baselines/, which
+# make_results_models.py uses when $MESQ_OUTPUT_DIR has none (no AMASS needed)
 python scripts/make_results_step3.py --split test --no-ablations --no-page --no-figures --out <file>
 python scripts/make_results_step3.py --split val --no-ablations --no-page --no-figures --out <file>
 # every table and figure here
 python scripts/make_results_models.py
+# on a CUDA GPU add: --device cuda --persistent --workers 6 (and --amp if a short A/B run shows it is faster and
+# matches); the checkpoints, logs and histories go to $MESQ_OUTPUT_DIR/models/
 # the official scorer
 python -m mesqsim score-model --model mesqsim.learn.models:TCNP --split val
 python -m mesqsim score-model --model mesqsim.learn.models:TCNEVFP --split test

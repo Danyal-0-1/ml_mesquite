@@ -210,3 +210,13 @@ evidence and a learned von Mises filter. It ends with the references to watch an
 [LESSON_7_THE_TRAINING_LOOP.md](docs/step_3/step3_simulation_explanation/LESSON_7_THE_TRAINING_LOOP.md) build
 `loss.py`, `train.py` and a launcher script. The folder's
 [README.md](docs/step_3/step3_simulation_explanation/README.md) gives the order and the format.
+
+**The trained models (2026-11-29).**
+- **The code.** [mesqsim/learn/models.py](mesqsim/learn/models.py) holds TCN-P (`PodTCN`), TCN-EVF and the scoring
+  wrappers `TCNP` and `TCNEVFP`. [loss.py](mesqsim/learn/loss.py), [train.py](mesqsim/learn/train.py) and
+  [evaluation.py](mesqsim/learn/evaluation.py) sit next to it, with [plotting/](mesqsim/learn/plotting/).
+- **The commands.** [scripts/train_tcnp.py](scripts/train_tcnp.py) trains a model, and
+  [scripts/make_results_models.py](scripts/make_results_models.py) writes every table and figure into
+  [docs/step_3/results/](docs/step_3/results/README.md).
+- **The baselines.** Their summary tables are copied there, in
+  [baselines/](docs/step_3/results/baselines/RESULTS_val_baselines.md).

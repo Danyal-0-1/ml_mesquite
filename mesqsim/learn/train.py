@@ -32,7 +32,7 @@ __all__ = ["DEFAULTS", "SELECT", "batch_loss", "evaluate", "scaled_nll", "save_c
 
 DEFAULTS = {"weight_decay": 1e-2, "grad_clip_norm": 1.0, "val_every": 200, "patience": 3, "device": "cpu",
             "save_to": None, "verbose": False, "schedule": None, "warmup_steps": 0, "min_lr_ratio": 0.02,
-            "max_hours": None, "select": "nll"}
+            "max_hours": None, "select": "nll", "amp": False}
 """The optional keys of ``cfg`` and their defaults (assumption; configs/twin.yaml, learning: comments)."""
 SELECT = {"nll": "val_nll", "nll_scaled": "val_nll_scaled", "median": "val_median_deg"}
 """What the NLL phase keeps the best weights by: the raw validation NLL (the course), the NLL after the kappa scale
@@ -40,23 +40,33 @@ is fitted on validation (the long runs of 2026-11-29: the confidence is recalibr
 validation median error."""
 
 
-def batch_loss(model: nn.Module, batch: dict[str, Tensor], device: torch.device, nll: bool) -> tuple[Tensor, int]:
+def _forward(model: nn.Module, x: Tensor, amp: bool) -> Tensor:
+    """The network's output in float32; with ``amp``, its forward pass runs in bfloat16 autocast (CUDA, CPU)."""
+    if not amp:
+        return model(x)
+    with torch.autocast(device_type=x.device.type, dtype=torch.bfloat16):
+        return model(x).float()
+
+
+def batch_loss(model: nn.Module, batch: dict[str, Tensor], device: torch.device, nll: bool,
+               amp: bool = False) -> tuple[Tensor, int]:
     """One batch's masked loss (the NLL if ``nll``, else the cos loss) and its number of scored cells."""
     x, theta, mask = (batch[k].to(device, non_blocking=True) for k in ("x", "theta", "mask"))
-    cos_sin, log_kappa = split_output(model(x))
+    cos_sin, log_kappa = split_output(_forward(model, x, amp))
     loss = von_mises_nll(cos_sin, log_kappa, theta, mask) if nll else cos_loss(cos_sin, theta, mask)
     return loss, int(mask.sum())
 
 
 @torch.no_grad()
-def evaluate(model: nn.Module, loader: Iterable[dict[str, Tensor]], device: torch.device) -> dict[str, float]:
+def evaluate(model: nn.Module, loader: Iterable[dict[str, Tensor]], device: torch.device,
+             amp: bool = False) -> dict[str, float]:
     """The cos loss and the NLL, weighted by scored cells, and the median error in degrees, in eval mode."""
     was_training = model.training
     model.eval()
     sums, cells, errors, kappas = {"cos": 0.0, "nll": 0.0}, 0, [], []
     for batch in loader:
-        x, theta, mask = (batch[k].to(device) for k in ("x", "theta", "mask"))
-        cos_sin, log_kappa = split_output(model(x))
+        x, theta, mask = (batch[k].to(device, non_blocking=True) for k in ("x", "theta", "mask"))
+        cos_sin, log_kappa = split_output(_forward(model, x, amp))
         n = int(mask.sum())
         sums["cos"] += float(cos_loss(cos_sin, theta, mask)) * n
         sums["nll"] += float(von_mises_nll(cos_sin, log_kappa, theta, mask)) * n
@@ -153,7 +163,7 @@ def train(model: nn.Module, train_loader: Iterable[dict[str, Tensor]], val_loade
         nonlocal best_state, best, bad, running
         row = {"step": step, "epoch": epoch, "phase": "nll" if nll else "cos",
                "train_loss": float(np.mean(running)) if running else math.nan, "lr": opt.param_groups[0]["lr"],
-               "seconds": time.perf_counter() - t0} | evaluate(model, val_loader, device)
+               "seconds": time.perf_counter() - t0} | evaluate(model, val_loader, device, c["amp"])
         running = []
         score = row[SELECT[c["select"]]] if nll else row["val_cos"]
         if score < best:
@@ -192,7 +202,7 @@ def train(model: nn.Module, train_loader: Iterable[dict[str, Tensor]], val_loade
                 model.load_state_dict(best_state)
             best, bad = math.inf, 0  # the loss has changed: comparisons start again
         for batch in train_loader:
-            loss, _ = batch_loss(model, batch, device, nll)
+            loss, _ = batch_loss(model, batch, device, nll, c["amp"])
             if not torch.isfinite(loss):
                 raise FloatingPointError(f"train: loss {loss.item()} at step {step}, epoch {epoch}")
             opt.zero_grad(set_to_none=True)

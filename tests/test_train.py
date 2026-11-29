@@ -79,3 +79,10 @@ def test_selection_by_the_scaled_nll(tmp_path):
                          "save_to": str(tmp_path / "r.pt")})
     nll_rows = [r for r in h if r["phase"] == "nll"]
     assert nll_rows[0]["best"] == nll_rows[0]["val_nll_scaled"] and (tmp_path / "r_last.pt").is_file()
+
+
+def test_bfloat16_autocast_trains():
+    torch.manual_seed(0)
+    h = train_mod.train(models.PodTCN(25), [_batch()], [_batch()],
+                        {"epochs": 3, "cos_epochs": 1, "lr": 3e-3, "seed": 0, "val_every": 1, "amp": True})
+    assert all(math.isfinite(r["val_nll"]) for r in h) and h[-1]["val_cos"] < h[0]["val_cos"] + 0.5
