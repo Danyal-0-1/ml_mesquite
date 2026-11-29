@@ -292,8 +292,12 @@ Its `forward(x)` takes (N, C_in, T) and returns (N, 3, T): the raw cos, sin and 
   use weight norm; this design does not.
 - **Dropout is free** (no parameters), but leave it out at first.
 - **`torch.nn.ModuleList`** holds the six blocks; build the dilations from the argument.
-- **Clamp log κ** (the third channel) to a documented range, e.g. [−5, 12] (κ from 0.007 to 1.6·10⁵), with
-  `torch.clamp`, in `forward` or in the wrapper of lesson 8. Not in the loss: its test goes to κ = 10⁷.
+- **Bound log κ** (the third channel) to a documented range, e.g. [−5, 12] (κ from 0.007 to 1.6·10⁵), in `forward`,
+  smoothly: 3.5 + 8.5·tanh((x − 3.5)/8.5). Not in the loss: its test goes to κ = 10⁷.
+  - The bound is needed: in a run on the 1/16 part, the raw channel drifted during the cos epochs and the loss was
+    NaN 14 steps after the switch to the NLL.
+  - A hard `torch.clamp` has no gradient outside its range, and cost the direction 12° at the switch
+    ([LESSON_7_THE_TRAINING_LOOP.md](step3_simulation_explanation/LESSON_7_THE_TRAINING_LOOP.md) §3.2).
 
 ---
 

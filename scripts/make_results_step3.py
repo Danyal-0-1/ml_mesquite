@@ -305,6 +305,9 @@ def main() -> int:
     out_tables = output_dir() / "results_step3" / root.name  # one folder per dataset: the scorer's G3 reads it
     out_tables.mkdir(parents=True, exist_ok=True)
     tb.to_csv(out_tables / f"baselines_{args.split}.csv", index=False)
+    pd.DataFrame([{"target": k[0], "method": k[1], "subject": s, "sum_deg": v[0], "n": v[1], "mean_deg": v[0] / v[1]}
+                  for k, d in sorted(pooled["subject"].items()) for s, v in sorted(d.items()) if v[1]]
+                 ).to_csv(out_tables / f"subjects_{args.split}.csv", index=False)  # for paired contrasts
     page_txt = ""
     if not args.no_page:
         from mesqsim.learn.through_page import page_section, page_test

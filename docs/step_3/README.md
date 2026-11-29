@@ -11,6 +11,14 @@ models:
 **The order:** read the dataset card, then follow the course lesson by lesson. Each lesson ends with the test that
 tells you it is done.
 
+**The guided builds.** [step3_simulation_explanation/](step3_simulation_explanation/README.md) expands the course's
+lessons, one file per lesson, into a function-by-function build with worked numbers from `twin_v1`. Its README gives
+the order:
+- Lesson 2, the loader;
+- Lessons 4 and 5, TCN-P and TCN-EVF;
+- Lesson 6, the losses;
+- Lesson 7, the training loop.
+
 **Not written yet, at Danyal's request** (2026-11-18, to save tokens; ask for any of them by name):
 - `MENTAL_PICTURE.md`, `PIPELINE_EXPLAINED.md`, `MATH_EXPLAINED.md`, `CODE_EXPLAINED.md` and `THEORY.md`;
 - `REFERENCES.md`, with `references.bib`;

@@ -83,19 +83,28 @@ def test_parameter_counts_by_hand():
 
 
 def test_receptive_field_and_causality():
+    """In float64. A change one step inside the receptive field moves step 399 by only about 1e-8 with PyTorch's
+    default initialisation, below ``allclose``'s float32 tolerance, so the comparisons use an absolute tolerance of
+    1e-12: rounding is far below it, and the edge of the receptive field far above it."""
     torch = pytest.importorskip("torch")
-    net = _tcn(25).eval()
-    x = torch.randn(1, 25, 600)
-    y = net(x)
-    x2 = x.clone()
-    x2[..., 400:] = torch.randn(1, 25, 200)  # change every input after t = 399
-    assert torch.allclose(net(x2)[..., :400], y[..., :400])
-    x3 = x.clone()
-    x3[..., 399 - 253] += 1.0  # just outside the receptive field of step 399
-    assert torch.allclose(net(x3)[..., 399], y[..., 399])
-    x4 = x.clone()
-    x4[..., 399 - 252] += 1.0  # just inside it
-    assert not torch.allclose(net(x4)[..., 399], y[..., 399])
+    torch.manual_seed(0)
+    net = _tcn(25).double().eval()
+    x = torch.randn(1, 25, 600, dtype=torch.float64)
+
+    def same(a, b):
+        return torch.allclose(a, b, rtol=0.0, atol=1e-12)
+
+    with torch.no_grad():
+        y = net(x)
+        x2 = x.clone()
+        x2[..., 400:] = torch.randn(1, 25, 200, dtype=torch.float64)  # change every input after t = 399
+        assert same(net(x2)[..., :400], y[..., :400])
+        x3 = x.clone()
+        x3[..., 399 - 253] += 1.0  # just outside the receptive field of step 399
+        assert same(net(x3)[..., 399], y[..., 399])
+        x4 = x.clone()
+        x4[..., 399 - 252] += 1.0  # just inside it
+        assert not same(net(x4)[..., 399], y[..., 399])
 
 
 def _tiny_batches(torch, n_in=25, steps=300):

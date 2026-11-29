@@ -23,8 +23,8 @@ input and output coordinate frame.
 
 Run shell snippets from the repository root with `.venv/bin/python`. These modules need no licensed files.
 Later data-dependent work uses `MESQ_DATA_DIR` and `MESQ_OUTPUT_DIR` through the repository's path helpers.
-[mesqsim/paths.py:18](../../mesqsim/paths.py#L18),
-[mesqsim/paths.py:23](../../mesqsim/paths.py#L23)
+[mesqsim/paths.py:18](../../../mesqsim/paths.py#L18),
+[mesqsim/paths.py:23](../../../mesqsim/paths.py#L23)
 
 ## Module 0: the map
 
@@ -63,8 +63,8 @@ Picture two virtual suits watching the same human motion:
 
 Simulator truth accompanies these paths so training and scoring know the answer. A deployable estimator receives
 observations, not that truth.
-[docs/MUST_KNOW.md:31](../MUST_KNOW.md),
-[mesqsim/learn/store.py:143](../../mesqsim/learn/store.py#L143)
+[docs/MUST_KNOW.md:31](../../MUST_KNOW.md),
+[mesqsim/learn/store.py:143](../../../mesqsim/learn/store.py#L143)
 
 ### 0.1 Questions this module answers
 
@@ -76,20 +76,20 @@ observations, not that truth.
 
 ### 0.2 Files read
 
-- [README.md:15](../../README.md): the suit, data path, and Steps 1–2.
-- [REPOSITORY_GUIDE.md:6](../../REPOSITORY_GUIDE.md): releases and component map.
-- [docs/MUST_KNOW.md:24](../MUST_KNOW.md): relative headings, truth, and leakage rules.
-- [docs/explain/MENTAL_PICTURE.md:11](../explain/MENTAL_PICTURE.md): the fifteen-watches picture.
+- [README.md:15](../../../README.md): the suit, data path, and Steps 1–2.
+- [REPOSITORY_GUIDE.md:6](../../../REPOSITORY_GUIDE.md): releases and component map.
+- [docs/MUST_KNOW.md:24](../../MUST_KNOW.md): relative headings, truth, and leakage rules.
+- [docs/explain/MENTAL_PICTURE.md:11](../../explain/MENTAL_PICTURE.md): the fifteen-watches picture.
 
 The dataset path was also checked against the implementation cited below.
 
 One scope correction matters: `MUST_KNOW.md` explicitly describes Steps 1–2. Its historical “0 measured” parameter
 count does not describe the twin. The repository guide identifies the older documents whose Step 3 updates remain
 unwritten; use the Step 3 guides for the newer system.
-[docs/MUST_KNOW.md:3](../MUST_KNOW.md),
-[docs/MUST_KNOW.md:13](../MUST_KNOW.md),
-[REPOSITORY_GUIDE.md:145](../../REPOSITORY_GUIDE.md),
-[docs/step_3/DATASET_CARD.md:77](../step_3/DATASET_CARD.md)
+[docs/MUST_KNOW.md:3](../../MUST_KNOW.md),
+[docs/MUST_KNOW.md:13](../../MUST_KNOW.md),
+[REPOSITORY_GUIDE.md:145](../../../REPOSITORY_GUIDE.md),
+[docs/step_3/DATASET_CARD.md:77](../../step_3/DATASET_CARD.md)
 
 ### 0.3 The mathematics
 
@@ -103,7 +103,7 @@ $$
 
 Therefore the true pod orientation is $P_i=s_i m_i$. The simulator also applies the session's common facing
 rotation when constructing the world trajectory.
-[mesqsim/sim/truth.py:24](../../mesqsim/sim/truth.py#L24)
+[mesqsim/sim/truth.py:24](../../../mesqsim/sim/truth.py#L24)
 
 Step 1 directly constructs the reported orientation:
 
@@ -114,14 +114,14 @@ $$
 Here $q_i$ is the report, $\psi_i$ is the private heading reference, and $\eta_i$ is a small rotation vector
 modeling fusion error. $Y$ is a world-Z yaw rotation and $\operatorname{Exp}$ converts a rotation vector into a
 quaternion. Products compose rotations right to left.
-[mesqsim/sim/simulate.py:150](../../mesqsim/sim/simulate.py#L150)
+[mesqsim/sim/simulate.py:150](../../../mesqsim/sim/simulate.py#L150)
 
 Step 3's physical modes instead generate sensor measurements, corrupt them, and run fusion. Their orientation
 errors emerge from that chain. The twin also retains a selectable `analytic` mode reproducing Step 1's style of
 error model, so the chosen fusion mode matters.
-[mesqsim/twin/session.py:414](../../mesqsim/twin/session.py#L414),
-[mesqsim/twin/session.py:421](../../mesqsim/twin/session.py#L421),
-[mesqsim/twin/fusion.py:3](../../mesqsim/twin/fusion.py#L3)
+[mesqsim/twin/session.py:414](../../../mesqsim/twin/session.py#L414),
+[mesqsim/twin/session.py:421](../../../mesqsim/twin/session.py#L421),
+[mesqsim/twin/fusion.py:3](../../../mesqsim/twin/fusion.py#L3)
 
 For parent pod $p$, child pod $c$, and phone reference $\psi_{\rm ph}$, the targets are
 
@@ -147,22 +147,22 @@ $$
 
 These are circular angles: adding a full turn changes the number but not the direction. Wrapping chooses a
 representative in $(-\pi,\pi]$ radians, or $(-180^\circ,180^\circ]$ in reports.
-[mesqsim/learn/targets.py:23](../../mesqsim/learn/targets.py#L23),
-[mesqsim/learn/scorer.py:159](../../mesqsim/learn/scorer.py#L159),
-[mesqsim/conventions.py:189](../../mesqsim/conventions.py#L189)
+[mesqsim/learn/targets.py:23](../../../mesqsim/learn/targets.py#L23),
+[mesqsim/learn/scorer.py:159](../../../mesqsim/learn/scorer.py#L159),
+[mesqsim/conventions.py:189](../../../mesqsim/conventions.py#L189)
 
 ### 0.4 The code, traced
 
 | Stage | What it adds and where it lives |
 |---|---|
-| Motion loading | Load AMASS poses, compute global joint rotations, and select suit segment orientations. [mesqsim/data/amass.py:96](../../mesqsim/data/amass.py#L96), [mesqsim/data/amass.py:125](../../mesqsim/data/amass.py#L125), [mesqsim/data/amass.py:134](../../mesqsim/data/amass.py#L134) |
-| Statistical suit | Heading and fusion errors; sampling, timing, quantization, and reception. [mesqsim/sim/simulate.py:96](../../mesqsim/sim/simulate.py#L96) |
-| Decoding and geometry | Step 0 supplies decoded series; Step 2 estimates relative heading from body constraints. [REPOSITORY_GUIDE.md:61](../../REPOSITORY_GUIDE.md), [REPOSITORY_GUIDE.md:90](../../REPOSITORY_GUIDE.md) |
-| Physical suit | Skin motion → sensor physics → errors → fusion → communications and phone. [REPOSITORY_GUIDE.md:114](../../REPOSITORY_GUIDE.md), [mesqsim/twin/session.py:421](../../mesqsim/twin/session.py#L421) |
-| Calibration | Fit the twin to recordings using rejection approximate Bayesian computation and inspect predictive comparisons. [mesqsim/twin/calibration.py:14](../../mesqsim/twin/calibration.py#L14) |
-| Dataset generation | `build_session` makes a motion program, simulates it, computes features from decoded observations, and independently builds targets. [mesqsim/learn/store.py:125](../../mesqsim/learn/store.py#L125) |
-| Storage | Input, target, and diagnostic arrays go into an HDF5 session group. Select windows from stored sessions later. [mesqsim/learn/store.py:152](../../mesqsim/learn/store.py#L152), [mesqsim/learn/store.py:170](../../mesqsim/learn/store.py#L170), [mesqsim/learn/store.py:395](../../mesqsim/learn/store.py#L395) |
-| Evaluation | Call `model.predict(inputs)` and compare predictions with masked truth using wrapped angular errors. [mesqsim/learn/scorer.py:128](../../mesqsim/learn/scorer.py#L128) |
+| Motion loading | Load AMASS poses, compute global joint rotations, and select suit segment orientations. [mesqsim/data/amass.py:96](../../../mesqsim/data/amass.py#L96), [mesqsim/data/amass.py:125](../../../mesqsim/data/amass.py#L125), [mesqsim/data/amass.py:134](../../../mesqsim/data/amass.py#L134) |
+| Statistical suit | Heading and fusion errors; sampling, timing, quantization, and reception. [mesqsim/sim/simulate.py:96](../../../mesqsim/sim/simulate.py#L96) |
+| Decoding and geometry | Step 0 supplies decoded series; Step 2 estimates relative heading from body constraints. [REPOSITORY_GUIDE.md:61](../../../REPOSITORY_GUIDE.md), [REPOSITORY_GUIDE.md:90](../../../REPOSITORY_GUIDE.md) |
+| Physical suit | Skin motion → sensor physics → errors → fusion → communications and phone. [REPOSITORY_GUIDE.md:114](../../../REPOSITORY_GUIDE.md), [mesqsim/twin/session.py:421](../../../mesqsim/twin/session.py#L421) |
+| Calibration | Fit the twin to recordings using rejection approximate Bayesian computation and inspect predictive comparisons. [mesqsim/twin/calibration.py:14](../../../mesqsim/twin/calibration.py#L14) |
+| Dataset generation | `build_session` makes a motion program, simulates it, computes features from decoded observations, and independently builds targets. [mesqsim/learn/store.py:125](../../../mesqsim/learn/store.py#L125) |
+| Storage | Input, target, and diagnostic arrays go into an HDF5 session group. Select windows from stored sessions later. [mesqsim/learn/store.py:152](../../../mesqsim/learn/store.py#L152), [mesqsim/learn/store.py:170](../../../mesqsim/learn/store.py#L170), [mesqsim/learn/store.py:395](../../../mesqsim/learn/store.py#L395) |
+| Evaluation | Call `model.predict(inputs)` and compare predictions with masked truth using wrapped angular errors. [mesqsim/learn/scorer.py:128](../../../mesqsim/learn/scorer.py#L128) |
 
 The key construction lines are:
 
@@ -175,20 +175,20 @@ y = session_targets(s.labels_joints, st)
 The first operation decodes pod frames and builds features with received phone data on the analysis grid.
 The second constructs supervision from simulator labels. Stored together, these still have distinct roles:
 inputs go to prediction; targets go to the training loss and scorer.
-[mesqsim/learn/store.py:143](../../mesqsim/learn/store.py#L143)
+[mesqsim/learn/store.py:143](../../../mesqsim/learn/store.py#L143)
 
 For $T$ stored steps, `y_delta` has shape $(T,14)$ and `y_eps` has shape $(T,15)$, both `float32` in radians.
 Their matching validity arrays are Boolean. Module 7 will explain all features and masks.
-[mesqsim/learn/targets.py:6](../../mesqsim/learn/targets.py#L6),
-[mesqsim/learn/targets.py:32](../../mesqsim/learn/targets.py#L32)
+[mesqsim/learn/targets.py:6](../../../mesqsim/learn/targets.py#L6),
+[mesqsim/learn/targets.py:32](../../../mesqsim/learn/targets.py#L32)
 
 The full twin can run the page, but dataset construction defaults to `page=False` and stores no BVH. Page rendering
 is not a compulsory step between fusion and stored training features.
-[mesqsim/learn/store.py:125](../../mesqsim/learn/store.py#L125)
+[mesqsim/learn/store.py:125](../../../mesqsim/learn/store.py#L125)
 
 The training loader, networks, losses, and training loop are deliberately left for Danyal to write. The repository
 supplies specifications, tests, and the scorer; this tutorial does not imply a trained TCN already exists here.
-[docs/step_3/LEARN_THE_MODEL.md:3](../step_3/LEARN_THE_MODEL.md)
+[docs/step_3/LEARN_THE_MODEL.md:3](../../step_3/LEARN_THE_MODEL.md)
 
 ### 0.5 Worked numerical example
 
@@ -212,8 +212,8 @@ $$
 =|\operatorname{wrap}(2^\circ)|=2^\circ.
 $$
 
-The sign example is in [docs/MUST_KNOW.md:46](../MUST_KNOW.md); the error follows
-[mesqsim/learn/scorer.py:145](../../mesqsim/learn/scorer.py#L145).
+The sign example is in [docs/MUST_KNOW.md:46](../../MUST_KNOW.md); the error follows
+[mesqsim/learn/scorer.py:145](../../../mesqsim/learn/scorer.py#L145).
 
 ### 0.6 Self-check questions
 
@@ -281,14 +281,14 @@ coordinate numbers change because we express it using another set of axes.
 
 ### 1.2 Files read
 
-- [mesqsim/conventions.py:1](../../mesqsim/conventions.py#L1): implementation and conventions.
-- [tests/test_conventions.py:1](../../tests/test_conventions.py#L1): original rotation tests.
-- [tests/test_conventions_step2.py:1](../../tests/test_conventions_step2.py#L1): Cardan and von Mises tests.
-- [docs/explain/MATH_EXPLAINED.md:14](../explain/MATH_EXPLAINED.md): existing rotation explanations.
-- [docs/MATH.md:241](../MATH.md): existing circular-uncertainty toolkit explanation.
-- [mesqsim/estimators/clock.py:159](../../mesqsim/estimators/clock.py#L159): finite-interval body rates.
-- [mesqsim/twin/physics.py:56](../../mesqsim/twin/physics.py#L56): spline-based physical truth.
-- [mesqsim/twin/session.py:421](../../mesqsim/twin/session.py#L421): how the session supplies fusion inputs.
+- [mesqsim/conventions.py:1](../../../mesqsim/conventions.py#L1): implementation and conventions.
+- [tests/test_conventions.py:1](../../../tests/test_conventions.py#L1): original rotation tests.
+- [tests/test_conventions_step2.py:1](../../../tests/test_conventions_step2.py#L1): Cardan and von Mises tests.
+- [docs/explain/MATH_EXPLAINED.md:14](../../explain/MATH_EXPLAINED.md): existing rotation explanations.
+- [docs/MATH.md:241](../../MATH.md): existing circular-uncertainty toolkit explanation.
+- [mesqsim/estimators/clock.py:159](../../../mesqsim/estimators/clock.py#L159): finite-interval body rates.
+- [mesqsim/twin/physics.py:56](../../../mesqsim/twin/physics.py#L56): spline-based physical truth.
+- [mesqsim/twin/session.py:421](../../../mesqsim/twin/session.py#L421): how the session supplies fusion inputs.
 
 ### 1.3 The mathematics, derived
 
@@ -335,7 +335,7 @@ $$
 $$
 
 The repository uses radians in code and degrees in reports.
-[mesqsim/conventions.py:19](../../mesqsim/conventions.py#L19)
+[mesqsim/conventions.py:19](../../../mesqsim/conventions.py#L19)
 
 #### B. Rotation matrices preserve lengths, angles, and handedness
 
@@ -365,8 +365,8 @@ For example, $\operatorname{diag}(-1,1,1)$ reflects one axis. The set of proper 
 called $SO(3)$.
 
 The repository's body-to-world meaning is explicit in
-[mesqsim/conventions.py:12](../../mesqsim/conventions.py#L12) and implemented by
-[mesqsim/conventions.py:142](../../mesqsim/conventions.py#L142).
+[mesqsim/conventions.py:12](../../../mesqsim/conventions.py#L12) and implemented by
+[mesqsim/conventions.py:142](../../../mesqsim/conventions.py#L142).
 
 Name the frames: if $R_{SP}$ maps pod → segment and $R_{WS}$ maps segment → world, then
 
@@ -377,7 +377,7 @@ $$
 
 Therefore $R_{WP}=R_{WS}R_{SP}$. The rightmost transformation acts first. This explains $P_i=s_i m_i$ and
 the matching quaternion composition order.
-[mesqsim/conventions.py:85](../../mesqsim/conventions.py#L85)
+[mesqsim/conventions.py:85](../../../mesqsim/conventions.py#L85)
 
 #### C. Axis-angle and the matrix exponential
 
@@ -442,7 +442,7 @@ $$
 
 Substituting $K^2=nn^\top-I$ recovers Rodrigues. In this repository `exp_map(phi)` returns the equivalent
 quaternion, rather than the matrix $e^{[\phi]_\times}$.
-[mesqsim/conventions.py:206](../../mesqsim/conventions.py#L206)
+[mesqsim/conventions.py:206](../../../mesqsim/conventions.py#L206)
 
 #### D. Unit quaternions and the Hamilton product
 
@@ -464,7 +464,7 @@ $$
 Expanding the cross product gives the implementation. For example, its first vector component is
 $w_ab_x+w_ba_x+a_yb_z-a_zb_y$. Swapping factors reverses the cross-product term, so multiplication generally
 does not commute.
-[mesqsim/conventions.py:85](../../mesqsim/conventions.py#L85)
+[mesqsim/conventions.py:85](../../../mesqsim/conventions.py#L85)
 
 The conjugate is $q^*=(-u,w)$. Its product with $q$ has vector part $-wu+wu+u\times(-u)=0$ and scalar part
 $w^2-u^\top(-u)=w^2+\|u\|^2$. Thus
@@ -475,8 +475,8 @@ $$
 
 For unit $q$, inverse equals conjugate. Otherwise conjugation alone is not the inverse.
 The identity is $(0,0,0,1)$.
-[mesqsim/conventions.py:78](../../mesqsim/conventions.py#L78),
-[mesqsim/conventions.py:105](../../mesqsim/conventions.py#L105)
+[mesqsim/conventions.py:78](../../../mesqsim/conventions.py#L78),
+[mesqsim/conventions.py:105](../../../mesqsim/conventions.py#L105)
 
 #### E. Deriving the quaternion action on a vector
 
@@ -518,7 +518,7 @@ return v + w * t + np.cross(qv, t)
 ```
 
 These lines avoid explicitly building a matrix or pure quaternions.
-[mesqsim/conventions.py:138](../../mesqsim/conventions.py#L138)
+[mesqsim/conventions.py:138](../../../mesqsim/conventions.py#L138)
 
 Composition follows by associativity:
 
@@ -528,7 +528,7 @@ q_a\otimes\bigl(q_b\otimes(v,0)\otimes q_b^{-1}\bigr)\otimes q_a^{-1}
 $$
 
 The inverse of a product reverses factors. Thus $q_a\otimes q_b$ applies $q_b$ first, then $q_a$.
-[tests/test_conventions.py:65](../../tests/test_conventions.py#L65)
+[tests/test_conventions.py:65](../../../tests/test_conventions.py#L65)
 
 #### F. The half-angle, matrix conversion, and quaternion signs
 
@@ -565,7 +565,7 @@ R(q)=
 $$
 
 The implementation normalizes before computing these entries.
-[mesqsim/conventions.py:142](../../mesqsim/conventions.py#L142)
+[mesqsim/conventions.py:142](../../../mesqsim/conventions.py#L142)
 
 All entries are quadratic, so reversing all four component signs leaves every entry unchanged:
 $R(-q)=R(q)$. In the sandwich action, the two minus signs cancel too. This is $q\equiv -q$.
@@ -593,14 +593,14 @@ $$
 
 These divisions become unsuitable near $w=0$. The repository delegates conversion to SciPy and canonicalizes;
 it does not implement those divisions itself.
-[mesqsim/conventions.py:159](../../mesqsim/conventions.py#L159)
+[mesqsim/conventions.py:159](../../../mesqsim/conventions.py#L159)
 
 Canonicalization chooses $w\ge0$. At exactly $w=0$ it leaves the sign unchanged. It is explicit:
 `quat_mul`, `yaw_quat`, `exp_map`, and `quat_slerp` need not return canonical signs at every intermediate step.
-[mesqsim/conventions.py:123](../../mesqsim/conventions.py#L123),
-[mesqsim/conventions.py:168](../../mesqsim/conventions.py#L168),
-[mesqsim/conventions.py:206](../../mesqsim/conventions.py#L206),
-[mesqsim/conventions.py:232](../../mesqsim/conventions.py#L232)
+[mesqsim/conventions.py:123](../../../mesqsim/conventions.py#L123),
+[mesqsim/conventions.py:168](../../../mesqsim/conventions.py#L168),
+[mesqsim/conventions.py:206](../../../mesqsim/conventions.py#L206),
+[mesqsim/conventions.py:232](../../../mesqsim/conventions.py#L232)
 
 #### G. Exp, Log, and rotation distance
 
@@ -627,7 +627,7 @@ xyz = v * 0.5 * np.sinc(angle / (2.0 * np.pi))
 
 Input shape is `(...,3)` in radians. The norm retains a singleton final dimension for broadcasting, and
 concatenating the cosine gives `(...,4)`.
-[mesqsim/conventions.py:208](../../mesqsim/conventions.py#L208)
+[mesqsim/conventions.py:208](../../../mesqsim/conventions.py#L208)
 
 For Log, canonicalize $q=(u,w)$ and put $s=\|u\|$. Since $s=\sin(\theta/2)$ and $w=\cos(\theta/2)$:
 
@@ -637,12 +637,12 @@ $$
 $$
 
 Near $s=0$, $\operatorname{atan2}(s,w)\approx s/w$, so $\theta/s\to2/w$. This is the small-angle branch.
-[mesqsim/conventions.py:215](../../mesqsim/conventions.py#L215)
+[mesqsim/conventions.py:215](../../../mesqsim/conventions.py#L215)
 
 Log chooses a principal angle in $[0,\pi]$. Thus $\operatorname{Log}(\operatorname{Exp}(\phi))=\phi$ holds for
 $\|\phi\|<\pi$, not globally. Extra turns disappear; at $\pi$, opposite axis signs are ambiguous.
 The roundtrip test stays below $\pi$.
-[tests/test_conventions.py:122](../../tests/test_conventions.py#L122)
+[tests/test_conventions.py:122](../../../tests/test_conventions.py#L122)
 
 The shortest rotation amount, or geodesic angle, is
 
@@ -652,7 +652,7 @@ $$
 
 The absolute value makes both quaternion signs agree. To compare $q_a$ with $q_b$, evaluate this on
 $q_a^{-1}\otimes q_b$.
-[mesqsim/conventions.py:226](../../mesqsim/conventions.py#L226)
+[mesqsim/conventions.py:226](../../../mesqsim/conventions.py#L226)
 
 #### H. Yaw, intrinsic Z-Y-X, and the heading proof
 
@@ -670,7 +670,7 @@ q_Y(\alpha)=\left(0,0,\sin\frac\alpha2,\cos\frac\alpha2\right).
 $$
 
 Despite its letter, $Y$ is a Z-axis rotation.
-[mesqsim/conventions.py:168](../../mesqsim/conventions.py#L168)
+[mesqsim/conventions.py:168](../../../mesqsim/conventions.py#L168)
 
 Heading is extracted from a general orientation. The intrinsic Z-Y-X decomposition is
 
@@ -697,7 +697,7 @@ $$
 
 On $|p|<\pi/2$, $\cos p>0$, so $h=\operatorname{atan2}(R_{10},R_{00})$: the direction of body +x projected
 onto the horizontal plane. That is `heading_rad`.
-[mesqsim/conventions.py:175](../../mesqsim/conventions.py#L175)
+[mesqsim/conventions.py:175](../../../mesqsim/conventions.py#L175)
 
 For the heading-shift proof, write
 
@@ -731,8 +731,8 @@ $$
 =\operatorname{wrap}(\operatorname{heading}(R)+\alpha).
 $$
 
-[mesqsim/conventions.py:178](../../mesqsim/conventions.py#L178),
-[tests/test_conventions.py:91](../../tests/test_conventions.py#L91)
+[mesqsim/conventions.py:178](../../../mesqsim/conventions.py#L178),
+[tests/test_conventions.py:91](../../../tests/test_conventions.py#L91)
 
 #### I. Tilt and what gravity cannot reveal
 
@@ -743,7 +743,7 @@ g_B=R^\top e_z.
 $$
 
 This is `gravity_in_body`: a dimensionless unit up vector, despite its name.
-[mesqsim/conventions.py:263](../../mesqsim/conventions.py#L263)
+[mesqsim/conventions.py:263](../../../mesqsim/conventions.py#L263)
 
 For $R'=Y(\alpha)R$:
 
@@ -769,8 +769,8 @@ $$
 Its accelerometer calculation is $R^\top(a_W-g_W)$, with site acceleration $a_W$ in world coordinates.
 At rest and identity this gives upward specific force $(0,0,9.81)$ in sensor coordinates.
 Module 5 will derive this in context.
-[mesqsim/twin/physics.py:26](../../mesqsim/twin/physics.py#L26),
-[mesqsim/twin/physics.py:68](../../mesqsim/twin/physics.py#L68)
+[mesqsim/twin/physics.py:26](../../../mesqsim/twin/physics.py#L26),
+[mesqsim/twin/physics.py:68](../../../mesqsim/twin/physics.py#L68)
 
 #### J. Relative orientation and cancellation of a common world rotation
 
@@ -801,7 +801,7 @@ physical freedom is specifically yaw because gravity establishes vertical.
 
 In quaternion form, $q_{pc}=q_p^{-1}\otimes q_c$. For unit inputs, conjugation supplies the inverse.
 The same relative-product pattern appears in the rate code.
-[mesqsim/estimators/clock.py:168](../../mesqsim/estimators/clock.py#L168)
+[mesqsim/estimators/clock.py:168](../../../mesqsim/estimators/clock.py#L168)
 
 #### K. Angular velocity, finite increments, and the frame of the result
 
@@ -886,7 +886,7 @@ return 0.5 * (tau[:-1][ok] + tau[1:][ok]), log_map(rel) / dt[ok][:, None]
 
 For $M$ accepted intervals, it returns midpoint times $(M,)$ in seconds and rates $(M,3)$ in rad/s.
 The Boolean filter accepts positive gaps within the configured maximum.
-[mesqsim/estimators/clock.py:159](../../mesqsim/estimators/clock.py#L159)
+[mesqsim/estimators/clock.py:159](../../../mesqsim/estimators/clock.py#L159)
 
 A constant private heading cancels. If $\hat R(t)=Y(-\psi)P(t)$ with constant $\psi$, then
 
@@ -897,16 +897,16 @@ $$
 $$
 
 A time-varying heading error does not cancel this way.
-[docs/MATH.md:232](../MATH.md)
+[docs/MATH.md:232](../../MATH.md)
 
 The physical helper `imu_truth` exposes a continuous body rate from a `RotationSpline` derivative.
 There is a further implementation detail: the twin session feeds `ideal_gyro_rad_s(imu.q, dt)` into its
 sensor-error model. That helper uses discrete increments so ideal exponential gyro propagation reproduces each
 sampled relative rotation. Sensor errors and accelerometer corrections can still change the fused output.
 Distinguish the continuous spline rate from the discrete gyro supplied to fusion.
-[mesqsim/twin/physics.py:61](../../mesqsim/twin/physics.py#L61),
-[mesqsim/twin/sensors.py:96](../../mesqsim/twin/sensors.py#L96),
-[mesqsim/twin/session.py:427](../../mesqsim/twin/session.py#L427)
+[mesqsim/twin/physics.py:61](../../../mesqsim/twin/physics.py#L61),
+[mesqsim/twin/sensors.py:96](../../../mesqsim/twin/sensors.py#L96),
+[mesqsim/twin/session.py:427](../../../mesqsim/twin/session.py#L427)
 
 #### L. Slerp and time interpolation
 
@@ -925,11 +925,11 @@ $$
 At $u=0$ the increment is identity; at $u=1$ the orientation equals $q_1$. The angle is proportional to $u$,
 so speed is constant along the path. This is spherical linear interpolation, or slerp.
 The principal Log chooses a shortest path; at relative angle $\pi$ a shortest path is not unique.
-[mesqsim/conventions.py:232](../../mesqsim/conventions.py#L232)
+[mesqsim/conventions.py:232](../../../mesqsim/conventions.py#L232)
 
 At $u=1$ the components may equal $-q_1$ rather than $q_1$. The orientation agrees either way, so the endpoint
 test compares canonicalized quaternions.
-[tests/test_conventions.py:133](../../tests/test_conventions.py#L133)
+[tests/test_conventions.py:133](../../../tests/test_conventions.py#L133)
 
 For query time $t$ bracketed by $t_0,t_1$:
 
@@ -940,7 +940,7 @@ $$
 `interp_quat` finds the bracket, clamps $u$ into $[0,1]$, and holds endpoint orientations outside the source
 range. Increasing source times are a precondition rather than a fully checked property. A singleton source is
 broadcast as a copy.
-[mesqsim/conventions.py:244](../../mesqsim/conventions.py#L244)
+[mesqsim/conventions.py:244](../../../mesqsim/conventions.py#L244)
 
 Interpolation alone does not guarantee causality: a bracketing sample can be later than the query time.
 An inference caller must restrict which samples have arrived by its analysis time.
@@ -955,7 +955,7 @@ $$
 
 Modulo puts $x+H$ in $[0,2H)$, then subtraction gives $[-H,H)$. The code moves $-H$ to $+H$, yielding
 $(-H,H]$.
-[mesqsim/conventions.py:189](../../mesqsim/conventions.py#L189)
+[mesqsim/conventions.py:189](../../../mesqsim/conventions.py#L189)
 
 For example,
 
@@ -967,8 +967,8 @@ $$
 
 Compute angular error after wrapping the difference: $179^\circ$ and $-179^\circ$ are two degrees apart,
 not 358 degrees apart.
-[tests/test_conventions.py:102](../../tests/test_conventions.py#L102),
-[mesqsim/learn/scorer.py:145](../../mesqsim/learn/scorer.py#L145)
+[tests/test_conventions.py:102](../../../tests/test_conventions.py#L102),
+[mesqsim/learn/scorer.py:145](../../../mesqsim/learn/scorer.py#L145)
 
 #### N. Circular means, resultant length, and circular standard deviation
 
@@ -1016,7 +1016,7 @@ $(\cos\mu,\sin\mu)$. It must point along $(C,S)$.
 
 If $r=0$ there is no preferred direction. The code returns an `atan2` value, but that number does not identify a
 mathematically meaningful mean.
-[mesqsim/conventions.py:282](../../mesqsim/conventions.py#L282)
+[mesqsim/conventions.py:282](../../../mesqsim/conventions.py#L282)
 
 The implemented circular standard deviation is
 
@@ -1030,7 +1030,7 @@ $e^{i(\theta+2k\pi)}=e^{i\theta}$.
 
 At $r=1$, the spread is zero; as $r\to0$, mathematical spread diverges. The code clips $r$ to
 $[10^{-300},1]$ before the logarithm so evaluation remains finite.
-[mesqsim/conventions.py:288](../../mesqsim/conventions.py#L288)
+[mesqsim/conventions.py:288](../../../mesqsim/conventions.py#L288)
 
 #### O. Averaging nearby quaternions
 
@@ -1049,14 +1049,14 @@ $$
 followed by canonicalization. `quat_mean` assumes nearby unit inputs, such as a box or T-pose window.
 It does not normalize every input separately and is not a general intrinsic/geodesic mean for widely separated
 rotations.
-[mesqsim/conventions.py:295](../../mesqsim/conventions.py#L295)
+[mesqsim/conventions.py:295](../../../mesqsim/conventions.py#L295)
 
 #### P. Cardan angles and generic extraction
 
 A Cardan, or Tait–Bryan, sequence uses three distinct axes. For example,
 $R=R_X(a)R_Z(b)R_Y(c)$ is intrinsic `"XZY"` here. All six distinct-axis sequences are supported.
-[mesqsim/conventions.py:311](../../mesqsim/conventions.py#L311),
-[tests/test_conventions_step2.py:26](../../tests/test_conventions_step2.py#L26)
+[mesqsim/conventions.py:311](../../../mesqsim/conventions.py#L311),
+[tests/test_conventions_step2.py:26](../../../tests/test_conventions_step2.py#L26)
 
 First multiply the XYZ case:
 
@@ -1104,14 +1104,14 @@ c=\operatorname{atan2}(-eR_{ij},R_{ii}).
 $$
 
 These are the code's extraction formulas.
-[mesqsim/conventions.py:320](../../mesqsim/conventions.py#L320)
+[mesqsim/conventions.py:320](../../../mesqsim/conventions.py#L320)
 
 At $b=\pm\pi/2$, $\cos b=0$ and the decomposition loses uniqueness: gimbal lock. The implementation applies
 the formulas without a special ambiguity-resolving branch.
 It uppercases `seq`, so lowercase input is also intrinsic here; do not transfer SciPy's lowercase/extrinsic
 distinction into this wrapper. Repeated-axis proper Euler sequences such as `"XYX"` are rejected.
-[mesqsim/conventions.py:320](../../mesqsim/conventions.py#L320),
-[tests/test_conventions_step2.py:39](../../tests/test_conventions_step2.py#L39)
+[mesqsim/conventions.py:320](../../../mesqsim/conventions.py#L320),
+[tests/test_conventions_step2.py:39](../../../tests/test_conventions_step2.py#L39)
 
 #### Q. Circular uncertainty and every von Mises helper
 
@@ -1136,7 +1136,7 @@ e^{\kappa\cos e}\approx e^\kappa e^{-\kappa e^2/2}.
 $$
 
 Normalization absorbs $e^\kappa$; the remaining shape is Gaussian with variance $1/\kappa$.
-[mesqsim/conventions.py:337](../../mesqsim/conventions.py#L337)
+[mesqsim/conventions.py:337](../../../mesqsim/conventions.py#L337)
 
 **Resultant function.** For a zero-centered density define
 
@@ -1169,9 +1169,9 @@ $$
 $$
 
 The coefficients belong to the numerical approximation documented in the source, not a new exact identity.
-[mesqsim/conventions.py:349](../../mesqsim/conventions.py#L349),
-[tests/test_conventions_step2.py:51](../../tests/test_conventions_step2.py#L51),
-[tests/test_conventions_step2.py:60](../../tests/test_conventions_step2.py#L60)
+[mesqsim/conventions.py:349](../../../mesqsim/conventions.py#L349),
+[tests/test_conventions_step2.py:51](../../../tests/test_conventions_step2.py#L51),
+[tests/test_conventions_step2.py:60](../../../tests/test_conventions_step2.py#L60)
 
 **Derivative and inverse.** Differentiate $A=Z'/Z$:
 
@@ -1196,7 +1196,7 @@ $$
 
 At zero concentration, the uniform average of $\cos^2X$ is $1/2$, giving $A'(0)=1/2$.
 `_vm_dA` uses this identity and a separate large-concentration approximation.
-[mesqsim/conventions.py:368](../../mesqsim/conventions.py#L368)
+[mesqsim/conventions.py:368](../../../mesqsim/conventions.py#L368)
 
 Let $d=1-A(\kappa)$. The inverse helper calls it `eps`; it is unrelated to phone-relative target $\epsilon_i$.
 To solve for concentration, set
@@ -1216,9 +1216,9 @@ $$
 The implementation starts from a piecewise approximation, takes six Newton steps, and clips to
 `KAPPA_MAX = 1e12`. For $d\ge1$ it returns zero; for $d\le0$ it returns the cap.
 `vm_kappa_from_resultant(r)` delegates with $d=1-r$.
-[mesqsim/conventions.py:343](../../mesqsim/conventions.py#L343),
-[mesqsim/conventions.py:378](../../mesqsim/conventions.py#L378),
-[mesqsim/conventions.py:401](../../mesqsim/conventions.py#L401)
+[mesqsim/conventions.py:343](../../../mesqsim/conventions.py#L343),
+[mesqsim/conventions.py:378](../../../mesqsim/conventions.py#L378),
+[mesqsim/conventions.py:401](../../../mesqsim/conventions.py#L401)
 
 **Product of beliefs.** Multiplying densities adds log densities. Ignoring constants independent of $x$:
 
@@ -1241,7 +1241,7 @@ $$
 
 `vm_product` performs this complex-vector addition and caps concentration. A factor with $\kappa=0$ adds
 no information; equal opposite vectors cancel. At resulting concentration zero, the mean carries no information.
-[mesqsim/conventions.py:406](../../mesqsim/conventions.py#L406)
+[mesqsim/conventions.py:406](../../../mesqsim/conventions.py#L406)
 
 **Gaussian circular moment.** A zero-mean Gaussian of variance $v>0$ has density
 
@@ -1295,7 +1295,7 @@ d'=1-(1-d)e^{-x}=de^{-x}-(e^{-x}-1).
 $$
 
 The final difference is computed using `expm1(-x)` to avoid subtraction of nearly equal numbers.
-[mesqsim/conventions.py:417](../../mesqsim/conventions.py#L417)
+[mesqsim/conventions.py:417](../../../mesqsim/conventions.py#L417)
 
 For concentrated beliefs and small diffusion:
 
@@ -1312,7 +1312,7 @@ $$
 
 Approximate angular variances add. For valid nonnegative diffusion, elapsed time cannot increase concentration.
 Nonpositive elapsed time leaves it unchanged.
-[mesqsim/conventions.py:425](../../mesqsim/conventions.py#L425)
+[mesqsim/conventions.py:425](../../../mesqsim/conventions.py#L425)
 
 **Central intervals.** Let $F$ be the cumulative probability for a symmetric zero-centered von Mises density.
 A central interval with half-width $h$ and probability $\ell$ satisfies
@@ -1335,8 +1335,8 @@ h\approx z_{(1+\ell)/2}/\sqrt\kappa,
 $$
 
 where $z_a$ is the standard-normal quantile at cumulative probability $a$.
-[mesqsim/conventions.py:436](../../mesqsim/conventions.py#L436),
-[mesqsim/conventions.py:447](../../mesqsim/conventions.py#L447)
+[mesqsim/conventions.py:436](../../../mesqsim/conventions.py#L436),
+[mesqsim/conventions.py:447](../../../mesqsim/conventions.py#L447)
 
 **Log density without overflow.** Take the logarithm:
 
@@ -1354,7 +1354,7 @@ $$
 $$
 
 This is `vm_logpdf`. For a nonzero mean, supply angular error $x-\mu$.
-[mesqsim/conventions.py:463](../../mesqsim/conventions.py#L463)
+[mesqsim/conventions.py:463](../../../mesqsim/conventions.py#L463)
 
 ### 1.4 The code, traced function by function
 
@@ -1369,23 +1369,23 @@ For the tables below:
 
 There are 38 functions, including private helpers `_wrap`, `_vm_dA`, and `_halfwidth_table`. The file also defines
 `QUAT_ORDER` and the numerical cap `KAPPA_MAX`.
-[mesqsim/conventions.py:66](../../mesqsim/conventions.py#L66),
-[mesqsim/conventions.py:343](../../mesqsim/conventions.py#L343)
+[mesqsim/conventions.py:66](../../../mesqsim/conventions.py#L66),
+[mesqsim/conventions.py:343](../../../mesqsim/conventions.py#L343)
 
 #### Quaternion construction and algebra
 
 | Function and implementation | Shape and important behavior | Existing test |
 |---|---|---|
-| `as_quat`, [mesqsim/conventions.py:70](../../mesqsim/conventions.py#L70) | Convert to `float64` and check last dimension is 4. Neither normalize nor canonicalize. | Indirect coverage; no standalone invocation. |
-| `quat_identity`, [mesqsim/conventions.py:78](../../mesqsim/conventions.py#L78) | Leading shape $B$ → $B+(4,)$, filled with $(0,0,0,1)$. | No direct test. |
-| `quat_mul`, [mesqsim/conventions.py:85](../../mesqsim/conventions.py#L85) | Broadcast inputs → $B+(4,)$. Hamilton composition; no automatic normalization or canonicalization. | [tests/test_conventions.py:56](../../tests/test_conventions.py#L56), [tests/test_conventions.py:65](../../tests/test_conventions.py#L65) |
-| `quat_conj`, [mesqsim/conventions.py:105](../../mesqsim/conventions.py#L105) | Retain $B+(4,)$; negate xyz. Equals inverse for unit input. | Used in [tests/test_conventions.py:138](../../tests/test_conventions.py#L138); no standalone inverse test. |
-| `quat_inv`, [mesqsim/conventions.py:111](../../mesqsim/conventions.py#L111) | Conjugate divided by squared norm; shape preserved. | No direct test. |
-| `quat_normalize`, [mesqsim/conventions.py:117](../../mesqsim/conventions.py#L117) | Divide by final-axis norm; shape preserved. | Used throughout, including [tests/test_conventions.py:38](../../tests/test_conventions.py#L38). |
-| `quat_canonical`, [mesqsim/conventions.py:123](../../mesqsim/conventions.py#L123) | Flip all components where $w<0$; retain shape; exact $w=0$ unchanged. | [tests/test_conventions.py:84](../../tests/test_conventions.py#L84) |
-| `quat_rotate`, [mesqsim/conventions.py:132](../../mesqsim/conventions.py#L132) | Unit $q$ ending in 4 and vectors ending in 3 → broadcast vectors ending in 3. Does not normalize. | [tests/test_conventions.py:42](../../tests/test_conventions.py#L42), [tests/test_conventions.py:75](../../tests/test_conventions.py#L75) |
-| `quat_to_matrix`, [mesqsim/conventions.py:142](../../mesqsim/conventions.py#L142) | $B+(4,)$ → $B+(3,3)$; normalize first. | SciPy comparison/roundtrip, [tests/test_conventions.py:48](../../tests/test_conventions.py#L48). |
-| `quat_from_matrix`, [mesqsim/conventions.py:159](../../mesqsim/conventions.py#L159) | $B+(3,3)$ → $B+(4,)$; flatten batch, call SciPy, restore batch, canonicalize. | [tests/test_conventions.py:51](../../tests/test_conventions.py#L51) |
+| `as_quat`, [mesqsim/conventions.py:70](../../../mesqsim/conventions.py#L70) | Convert to `float64` and check last dimension is 4. Neither normalize nor canonicalize. | Indirect coverage; no standalone invocation. |
+| `quat_identity`, [mesqsim/conventions.py:78](../../../mesqsim/conventions.py#L78) | Leading shape $B$ → $B+(4,)$, filled with $(0,0,0,1)$. | No direct test. |
+| `quat_mul`, [mesqsim/conventions.py:85](../../../mesqsim/conventions.py#L85) | Broadcast inputs → $B+(4,)$. Hamilton composition; no automatic normalization or canonicalization. | [tests/test_conventions.py:56](../../../tests/test_conventions.py#L56), [tests/test_conventions.py:65](../../../tests/test_conventions.py#L65) |
+| `quat_conj`, [mesqsim/conventions.py:105](../../../mesqsim/conventions.py#L105) | Retain $B+(4,)$; negate xyz. Equals inverse for unit input. | Used in [tests/test_conventions.py:138](../../../tests/test_conventions.py#L138); no standalone inverse test. |
+| `quat_inv`, [mesqsim/conventions.py:111](../../../mesqsim/conventions.py#L111) | Conjugate divided by squared norm; shape preserved. | No direct test. |
+| `quat_normalize`, [mesqsim/conventions.py:117](../../../mesqsim/conventions.py#L117) | Divide by final-axis norm; shape preserved. | Used throughout, including [tests/test_conventions.py:38](../../../tests/test_conventions.py#L38). |
+| `quat_canonical`, [mesqsim/conventions.py:123](../../../mesqsim/conventions.py#L123) | Flip all components where $w<0$; retain shape; exact $w=0$ unchanged. | [tests/test_conventions.py:84](../../../tests/test_conventions.py#L84) |
+| `quat_rotate`, [mesqsim/conventions.py:132](../../../mesqsim/conventions.py#L132) | Unit $q$ ending in 4 and vectors ending in 3 → broadcast vectors ending in 3. Does not normalize. | [tests/test_conventions.py:42](../../../tests/test_conventions.py#L42), [tests/test_conventions.py:75](../../../tests/test_conventions.py#L75) |
+| `quat_to_matrix`, [mesqsim/conventions.py:142](../../../mesqsim/conventions.py#L142) | $B+(4,)$ → $B+(3,3)$; normalize first. | SciPy comparison/roundtrip, [tests/test_conventions.py:48](../../../tests/test_conventions.py#L48). |
+| `quat_from_matrix`, [mesqsim/conventions.py:159](../../../mesqsim/conventions.py#L159) | $B+(3,3)$ → $B+(4,)$; flatten batch, call SciPy, restore batch, canonicalize. | [tests/test_conventions.py:51](../../../tests/test_conventions.py#L51) |
 
 Read the start of `quat_mul` literally:
 
@@ -1408,30 +1408,30 @@ aw * bw - ax * bx - ay * by - az * bz,
 
 The first three are $w_au_b+w_bu_a+u_a\times u_b$; the fourth is $w_aw_b-u_a^\top u_b$.
 `np.stack(..., axis=-1)` restores xyzw order.
-[mesqsim/conventions.py:90](../../mesqsim/conventions.py#L90)
+[mesqsim/conventions.py:90](../../../mesqsim/conventions.py#L90)
 
 #### Heading, maps, interpolation, and means
 
 | Function and implementation | Shape, units, and code trace | Existing test |
 |---|---|---|
-| `yaw_quat`, [mesqsim/conventions.py:168](../../mesqsim/conventions.py#L168) | Angles of shape $B$ rad → $B+(4,)$; stack zeros and half-angle sine/cosine. | [tests/test_conventions.py:42](../../tests/test_conventions.py#L42) |
-| `heading_rad`, [mesqsim/conventions.py:175](../../mesqsim/conventions.py#L175) | $B+(4,)$ → shape $B$ rad. Compute `r10`, `r00`, then `atan2`. Works for nonzero scaled quaternions. | [tests/test_conventions.py:93](../../tests/test_conventions.py#L93) |
-| `_wrap`, [mesqsim/conventions.py:189](../../mesqsim/conventions.py#L189) | Preserve shape; modulo followed by endpoint replacement. | Through wrappers, [tests/test_conventions.py:102](../../tests/test_conventions.py#L102). |
-| `wrap_rad`, [mesqsim/conventions.py:196](../../mesqsim/conventions.py#L196) | Shape preserved; radians into $(-\pi,\pi]$. | [tests/test_conventions.py:109](../../tests/test_conventions.py#L109) |
-| `wrap_deg`, [mesqsim/conventions.py:201](../../mesqsim/conventions.py#L201) | Shape preserved; degrees into $(-180,180]$. | [tests/test_conventions.py:102](../../tests/test_conventions.py#L102), [tests/test_conventions.py:115](../../tests/test_conventions.py#L115) |
-| `exp_map`, [mesqsim/conventions.py:206](../../mesqsim/conventions.py#L206) | $B+(3,)$ rad → $B+(4,)$; norm, sinc-scaled xyz, cosine scalar. | [tests/test_conventions.py:122](../../tests/test_conventions.py#L122) |
-| `log_map`, [mesqsim/conventions.py:215](../../mesqsim/conventions.py#L215) | $B+(4,)$ → $B+(3,)$ rad; canonicalize, principal angle, scaled vector part. | [tests/test_conventions.py:122](../../tests/test_conventions.py#L122) |
-| `geodesic_angle_rad`, [mesqsim/conventions.py:226](../../mesqsim/conventions.py#L226) | $B+(4,)$ → shape $B$ rad in $[0,\pi]$. | [tests/test_conventions.py:126](../../tests/test_conventions.py#L126) |
-| `quat_slerp`, [mesqsim/conventions.py:232](../../mesqsim/conventions.py#L232) | Endpoints and dimensionless fractions → broadcast shape ending in 4. Normalize, relative product, Log, scale, Exp, compose. Does not clamp $u$. | [tests/test_conventions.py:133](../../tests/test_conventions.py#L133) |
-| `interp_quat`, [mesqsim/conventions.py:244](../../mesqsim/conventions.py#L244) | Source $(N,)$ seconds, $(N,4)$ quaternions, query shape $Q$ → $Q+(4,)$. Find bracket and slerp; singleton source copied. | [tests/test_conventions.py:141](../../tests/test_conventions.py#L141) |
-| `gravity_in_body`, [mesqsim/conventions.py:263](../../mesqsim/conventions.py#L263) | $B+(4,)$ → dimensionless up vector $B+(3,)$; normalize, conjugate, rotate world up. | [tests/test_conventions.py:146](../../tests/test_conventions.py#L146) |
-| `wxyz_to_xyzw`, [mesqsim/conventions.py:270](../../mesqsim/conventions.py#L270) | $B+(4,)$ → $B+(4,)$; move scalar first to scalar last. | [tests/test_conventions.py:52](../../tests/test_conventions.py#L52) |
-| `xyzw_to_wxyz`, [mesqsim/conventions.py:276](../../mesqsim/conventions.py#L276) | $B+(4,)$ → $B+(4,)$; move scalar last to first. Neither reordering changes coordinate frames. | [tests/test_conventions.py:53](../../tests/test_conventions.py#L53) |
-| `circ_mean_rad`, [mesqsim/conventions.py:282](../../mesqsim/conventions.py#L282) | Reduce selected axis; radians in/out. Mean sine/cosine, `atan2`, wrap. | [tests/test_conventions.py:153](../../tests/test_conventions.py#L153) |
-| `circ_std_rad`, [mesqsim/conventions.py:288](../../mesqsim/conventions.py#L288) | Reduce selected axis; radians in/out. Resultant length, clipping, square root of $-2\log r$. | [tests/test_conventions.py:153](../../tests/test_conventions.py#L153) |
-| `quat_mean`, [mesqsim/conventions.py:295](../../mesqsim/conventions.py#L295) | Reduce sample axis, retain last dimension 4; align signs, average, normalize, canonicalize. Nearby unit inputs assumed. | [tests/test_conventions.py:161](../../tests/test_conventions.py#L161) |
-| `matrix_to_cardan_rad`, [mesqsim/conventions.py:311](../../mesqsim/conventions.py#L311) | $B+(3,3)$ → $B+(3,)$ rad. Validate distinct axes, extract angles. | [tests/test_conventions_step2.py:29](../../tests/test_conventions_step2.py#L29), [tests/test_conventions_step2.py:39](../../tests/test_conventions_step2.py#L39) |
-| `quat_to_cardan_rad`, [mesqsim/conventions.py:332](../../mesqsim/conventions.py#L332) | $B+(4,)$ → $B+(3,)$ rad; convert to matrix and delegate. | [tests/test_conventions_step2.py:29](../../tests/test_conventions_step2.py#L29), [tests/test_conventions_step2.py:108](../../tests/test_conventions_step2.py#L108) |
+| `yaw_quat`, [mesqsim/conventions.py:168](../../../mesqsim/conventions.py#L168) | Angles of shape $B$ rad → $B+(4,)$; stack zeros and half-angle sine/cosine. | [tests/test_conventions.py:42](../../../tests/test_conventions.py#L42) |
+| `heading_rad`, [mesqsim/conventions.py:175](../../../mesqsim/conventions.py#L175) | $B+(4,)$ → shape $B$ rad. Compute `r10`, `r00`, then `atan2`. Works for nonzero scaled quaternions. | [tests/test_conventions.py:93](../../../tests/test_conventions.py#L93) |
+| `_wrap`, [mesqsim/conventions.py:189](../../../mesqsim/conventions.py#L189) | Preserve shape; modulo followed by endpoint replacement. | Through wrappers, [tests/test_conventions.py:102](../../../tests/test_conventions.py#L102). |
+| `wrap_rad`, [mesqsim/conventions.py:196](../../../mesqsim/conventions.py#L196) | Shape preserved; radians into $(-\pi,\pi]$. | [tests/test_conventions.py:109](../../../tests/test_conventions.py#L109) |
+| `wrap_deg`, [mesqsim/conventions.py:201](../../../mesqsim/conventions.py#L201) | Shape preserved; degrees into $(-180,180]$. | [tests/test_conventions.py:102](../../../tests/test_conventions.py#L102), [tests/test_conventions.py:115](../../../tests/test_conventions.py#L115) |
+| `exp_map`, [mesqsim/conventions.py:206](../../../mesqsim/conventions.py#L206) | $B+(3,)$ rad → $B+(4,)$; norm, sinc-scaled xyz, cosine scalar. | [tests/test_conventions.py:122](../../../tests/test_conventions.py#L122) |
+| `log_map`, [mesqsim/conventions.py:215](../../../mesqsim/conventions.py#L215) | $B+(4,)$ → $B+(3,)$ rad; canonicalize, principal angle, scaled vector part. | [tests/test_conventions.py:122](../../../tests/test_conventions.py#L122) |
+| `geodesic_angle_rad`, [mesqsim/conventions.py:226](../../../mesqsim/conventions.py#L226) | $B+(4,)$ → shape $B$ rad in $[0,\pi]$. | [tests/test_conventions.py:126](../../../tests/test_conventions.py#L126) |
+| `quat_slerp`, [mesqsim/conventions.py:232](../../../mesqsim/conventions.py#L232) | Endpoints and dimensionless fractions → broadcast shape ending in 4. Normalize, relative product, Log, scale, Exp, compose. Does not clamp $u$. | [tests/test_conventions.py:133](../../../tests/test_conventions.py#L133) |
+| `interp_quat`, [mesqsim/conventions.py:244](../../../mesqsim/conventions.py#L244) | Source $(N,)$ seconds, $(N,4)$ quaternions, query shape $Q$ → $Q+(4,)$. Find bracket and slerp; singleton source copied. | [tests/test_conventions.py:141](../../../tests/test_conventions.py#L141) |
+| `gravity_in_body`, [mesqsim/conventions.py:263](../../../mesqsim/conventions.py#L263) | $B+(4,)$ → dimensionless up vector $B+(3,)$; normalize, conjugate, rotate world up. | [tests/test_conventions.py:146](../../../tests/test_conventions.py#L146) |
+| `wxyz_to_xyzw`, [mesqsim/conventions.py:270](../../../mesqsim/conventions.py#L270) | $B+(4,)$ → $B+(4,)$; move scalar first to scalar last. | [tests/test_conventions.py:52](../../../tests/test_conventions.py#L52) |
+| `xyzw_to_wxyz`, [mesqsim/conventions.py:276](../../../mesqsim/conventions.py#L276) | $B+(4,)$ → $B+(4,)$; move scalar last to first. Neither reordering changes coordinate frames. | [tests/test_conventions.py:53](../../../tests/test_conventions.py#L53) |
+| `circ_mean_rad`, [mesqsim/conventions.py:282](../../../mesqsim/conventions.py#L282) | Reduce selected axis; radians in/out. Mean sine/cosine, `atan2`, wrap. | [tests/test_conventions.py:153](../../../tests/test_conventions.py#L153) |
+| `circ_std_rad`, [mesqsim/conventions.py:288](../../../mesqsim/conventions.py#L288) | Reduce selected axis; radians in/out. Resultant length, clipping, square root of $-2\log r$. | [tests/test_conventions.py:153](../../../tests/test_conventions.py#L153) |
+| `quat_mean`, [mesqsim/conventions.py:295](../../../mesqsim/conventions.py#L295) | Reduce sample axis, retain last dimension 4; align signs, average, normalize, canonicalize. Nearby unit inputs assumed. | [tests/test_conventions.py:161](../../../tests/test_conventions.py#L161) |
+| `matrix_to_cardan_rad`, [mesqsim/conventions.py:311](../../../mesqsim/conventions.py#L311) | $B+(3,3)$ → $B+(3,)$ rad. Validate distinct axes, extract angles. | [tests/test_conventions_step2.py:29](../../../tests/test_conventions_step2.py#L29), [tests/test_conventions_step2.py:39](../../../tests/test_conventions_step2.py#L39) |
+| `quat_to_cardan_rad`, [mesqsim/conventions.py:332](../../../mesqsim/conventions.py#L332) | $B+(4,)$ → $B+(3,)$ rad; convert to matrix and delegate. | [tests/test_conventions_step2.py:29](../../../tests/test_conventions_step2.py#L29), [tests/test_conventions_step2.py:108](../../../tests/test_conventions_step2.py#L108) |
 
 Heading uses these exact lines:
 
@@ -1443,33 +1443,33 @@ return np.arctan2(r10, r00)
 
 For unit $q$, `r00` equals $1-2(y^2+z^2)$. Scaling a nonzero quaternion by a real factor multiplies both
 arguments by that factor squared, so `atan2` gives the same heading.
-[mesqsim/conventions.py:184](../../mesqsim/conventions.py#L184)
+[mesqsim/conventions.py:184](../../../mesqsim/conventions.py#L184)
 
 #### Circular uncertainty
 
 | Function and implementation | Inputs → outputs and implementation | Existing test |
 |---|---|---|
-| `vm_one_minus_resultant`, [mesqsim/conventions.py:349](../../mesqsim/conventions.py#L349) | Concentration → dimensionless $1-A$; shape preserved. Scaled Bessel ratio/asymptotic series. | [tests/test_conventions_step2.py:51](../../tests/test_conventions_step2.py#L51), [tests/test_conventions_step2.py:60](../../tests/test_conventions_step2.py#L60) |
-| `vm_mean_resultant`, [mesqsim/conventions.py:363](../../mesqsim/conventions.py#L363) | Concentration → dimensionless $A$; one minus preceding helper. | [tests/test_conventions_step2.py:51](../../tests/test_conventions_step2.py#L51) |
-| `_vm_dA`, [mesqsim/conventions.py:368](../../mesqsim/conventions.py#L368) | Concentration and $1-A$ → derivative $A'$. | Indirectly through inverse roundtrips. |
-| `vm_kappa_from_one_minus_resultant`, [mesqsim/conventions.py:378](../../mesqsim/conventions.py#L378) | Dimensionless $1-A$ → same-shaped concentration. Initial approximation, Newton, clipping. | Indirectly through inverse/prediction tests. |
-| `vm_kappa_from_resultant`, [mesqsim/conventions.py:401](../../mesqsim/conventions.py#L401) | Dimensionless $A$ → concentration; delegate with $1-A$. | [tests/test_conventions_step2.py:51](../../tests/test_conventions_step2.py#L51) |
-| `vm_product`, [mesqsim/conventions.py:406](../../mesqsim/conventions.py#L406) | Two angles in rad and concentrations → wrapped mean in rad and capped concentration; broadcast compatible shapes. | [tests/test_conventions_step2.py:65](../../tests/test_conventions_step2.py#L65) |
-| `vm_predict_kappa`, [mesqsim/conventions.py:417](../../mesqsim/conventions.py#L417) | Concentration, diffusion rad²/s, elapsed seconds → concentration. Use `expm1` for accuracy; nonpositive time returns input. | [tests/test_conventions_step2.py:79](../../tests/test_conventions_step2.py#L79) |
-| `_halfwidth_table`, [mesqsim/conventions.py:436](../../mesqsim/conventions.py#L436) | Scalar level → cached `float64` arrays of log concentrations and half-widths in rad, each $(1101,)$. | Indirectly through intervals. |
-| `vm_halfwidth_rad`, [mesqsim/conventions.py:447](../../mesqsim/conventions.py#L447) | Concentration array and scalar level → same-shaped half-widths in rad. Uniform/table/normal branches. | [tests/test_conventions_step2.py:90](../../tests/test_conventions_step2.py#L90) |
-| `vm_logpdf`, [mesqsim/conventions.py:463](../../mesqsim/conventions.py#L463) | Errors in rad and concentration → broadcast log-density, centered at zero. | [tests/test_conventions_step2.py:102](../../tests/test_conventions_step2.py#L102) |
+| `vm_one_minus_resultant`, [mesqsim/conventions.py:349](../../../mesqsim/conventions.py#L349) | Concentration → dimensionless $1-A$; shape preserved. Scaled Bessel ratio/asymptotic series. | [tests/test_conventions_step2.py:51](../../../tests/test_conventions_step2.py#L51), [tests/test_conventions_step2.py:60](../../../tests/test_conventions_step2.py#L60) |
+| `vm_mean_resultant`, [mesqsim/conventions.py:363](../../../mesqsim/conventions.py#L363) | Concentration → dimensionless $A$; one minus preceding helper. | [tests/test_conventions_step2.py:51](../../../tests/test_conventions_step2.py#L51) |
+| `_vm_dA`, [mesqsim/conventions.py:368](../../../mesqsim/conventions.py#L368) | Concentration and $1-A$ → derivative $A'$. | Indirectly through inverse roundtrips. |
+| `vm_kappa_from_one_minus_resultant`, [mesqsim/conventions.py:378](../../../mesqsim/conventions.py#L378) | Dimensionless $1-A$ → same-shaped concentration. Initial approximation, Newton, clipping. | Indirectly through inverse/prediction tests. |
+| `vm_kappa_from_resultant`, [mesqsim/conventions.py:401](../../../mesqsim/conventions.py#L401) | Dimensionless $A$ → concentration; delegate with $1-A$. | [tests/test_conventions_step2.py:51](../../../tests/test_conventions_step2.py#L51) |
+| `vm_product`, [mesqsim/conventions.py:406](../../../mesqsim/conventions.py#L406) | Two angles in rad and concentrations → wrapped mean in rad and capped concentration; broadcast compatible shapes. | [tests/test_conventions_step2.py:65](../../../tests/test_conventions_step2.py#L65) |
+| `vm_predict_kappa`, [mesqsim/conventions.py:417](../../../mesqsim/conventions.py#L417) | Concentration, diffusion rad²/s, elapsed seconds → concentration. Use `expm1` for accuracy; nonpositive time returns input. | [tests/test_conventions_step2.py:79](../../../tests/test_conventions_step2.py#L79) |
+| `_halfwidth_table`, [mesqsim/conventions.py:436](../../../mesqsim/conventions.py#L436) | Scalar level → cached `float64` arrays of log concentrations and half-widths in rad, each $(1101,)$. | Indirectly through intervals. |
+| `vm_halfwidth_rad`, [mesqsim/conventions.py:447](../../../mesqsim/conventions.py#L447) | Concentration array and scalar level → same-shaped half-widths in rad. Uniform/table/normal branches. | [tests/test_conventions_step2.py:90](../../../tests/test_conventions_step2.py#L90) |
+| `vm_logpdf`, [mesqsim/conventions.py:463](../../../mesqsim/conventions.py#L463) | Errors in rad and concentration → broadcast log-density, centered at zero. | [tests/test_conventions_step2.py:102](../../../tests/test_conventions_step2.py#L102) |
 
 These generally coerce inputs to `float64`. `vm_product` does not explicitly coerce every input, so its
 concentration output can follow input dtype.
-[mesqsim/conventions.py:413](../../mesqsim/conventions.py#L413)
+[mesqsim/conventions.py:413](../../../mesqsim/conventions.py#L413)
 
 The helpers assume meaningful inputs. Normalization and inversion do not guard against zero quaternions.
 The circular tools assume suitable nonnegative concentration/diffusion and a valid probability level; do not infer
 validation absent from the source.
-[mesqsim/conventions.py:111](../../mesqsim/conventions.py#L111),
-[mesqsim/conventions.py:425](../../mesqsim/conventions.py#L425),
-[mesqsim/conventions.py:455](../../mesqsim/conventions.py#L455)
+[mesqsim/conventions.py:111](../../../mesqsim/conventions.py#L111),
+[mesqsim/conventions.py:425](../../../mesqsim/conventions.py#L425),
+[mesqsim/conventions.py:455](../../../mesqsim/conventions.py#L455)
 
 ### 1.5 Worked numerical examples, by hand and checked against the code
 
@@ -1499,7 +1499,7 @@ q_Y(90^\circ)=(0,0,\sin45^\circ,\cos45^\circ)
 $$
 
 It maps +x to +y, +y to −x, and leaves +z fixed, matching the sign test.
-[tests/test_conventions.py:42](../../tests/test_conventions.py#L42)
+[tests/test_conventions.py:42](../../../tests/test_conventions.py#L42)
 
 #### Example B: composing two yaws
 
@@ -1525,7 +1525,7 @@ Checking with `quat_mul` and `heading_rad` gives approximately $90^\circ$; float
 Yaws commute because they share an axis. General rotations do not. Apply $R_z(90^\circ)R_x(90^\circ)$
 to $e_y$: the x rotation sends it to $e_z$, then z leaves it unchanged. Reverse the order: z sends it to $-e_x$,
 then x leaves that unchanged. The outputs differ, as the repository checks.
-[tests/test_conventions.py:65](../../tests/test_conventions.py#L65)
+[tests/test_conventions.py:65](../../../tests/test_conventions.py#L65)
 
 #### Example C: pitch 30 degrees, then yaw 60 degrees
 
@@ -1769,17 +1769,17 @@ numbers should be obtained with a short repository-root snippet and its recorded
 
 References are separated by purpose:
 
-- **Implementation:** [mesqsim/conventions.py](../../mesqsim/conventions.py).
-- **Verification:** [tests/test_conventions.py](../../tests/test_conventions.py) and
-  [tests/test_conventions_step2.py](../../tests/test_conventions_step2.py).
-- **Existing explanations:** [MENTAL_PICTURE](../explain/MENTAL_PICTURE.md),
-  [MATH_EXPLAINED](../explain/MATH_EXPLAINED.md), and [docs/MATH.md](../MATH.md).
-- **Navigation:** [README](../../README.md), [REPOSITORY_GUIDE](../../REPOSITORY_GUIDE.md), and
-  [MUST_KNOW](../MUST_KNOW.md), with the historical-document qualification in Module 0.
-- **Step 3 data and learning:** [DATASET_CARD](../step_3/DATASET_CARD.md) and
-  [LEARN_THE_MODEL](../step_3/LEARN_THE_MODEL.md).
-- **Specifications:** [STEP1_BRIEF](../brief/STEP1_BRIEF.md), [STEP2_BRIEF](../brief/STEP2_BRIEF.md), and
-  [STEP3_BRIEF](../brief/STEP3_BRIEF.md).
+- **Implementation:** [mesqsim/conventions.py](../../../mesqsim/conventions.py).
+- **Verification:** [tests/test_conventions.py](../../../tests/test_conventions.py) and
+  [tests/test_conventions_step2.py](../../../tests/test_conventions_step2.py).
+- **Existing explanations:** [MENTAL_PICTURE](../../explain/MENTAL_PICTURE.md),
+  [MATH_EXPLAINED](../../explain/MATH_EXPLAINED.md), and [docs/MATH.md](../../MATH.md).
+- **Navigation:** [README](../../../README.md), [REPOSITORY_GUIDE](../../../REPOSITORY_GUIDE.md), and
+  [MUST_KNOW](../../MUST_KNOW.md), with the historical-document qualification in Module 0.
+- **Step 3 data and learning:** [DATASET_CARD](../../step_3/DATASET_CARD.md) and
+  [LEARN_THE_MODEL](../../step_3/LEARN_THE_MODEL.md).
+- **Specifications:** [STEP1_BRIEF](../../brief/STEP1_BRIEF.md), [STEP2_BRIEF](../../brief/STEP2_BRIEF.md), and
+  [STEP3_BRIEF](../../brief/STEP3_BRIEF.md).
 
 One refinement added while saving the lesson is worth retaining: `imu_truth` exposes a spline derivative, but
 the session uses the discrete ideal-gyro helper before sensor errors and fusion. Section K cites both operations.

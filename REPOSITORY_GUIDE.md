@@ -197,9 +197,16 @@ data file or any file over 5 MB is committed.
 | know where a parameter's value came from | `python -m mesqsim params`, and the source and label next to each value in `configs/` |
 | check that everything still works | `bash scripts/check_all.sh` (about 13 minutes on an M2 Pro with the data present) |
 
-The requested tutoring notes are in `docs/step3_simulation_explanation/`:
-[MOTION_SIMULATION_TUTORIAL.md](docs/step3_simulation_explanation/MOTION_SIMULATION_TUTORIAL.md) brings together
-Modules 0 and 1 (the project map and rotation mathematics), expanded derivations, code and test references,
+The requested tutoring notes are in `docs/step_3/step3_simulation_explanation/`:
+[MOTION_SIMULATION_TUTORIAL.md](docs/step_3/step3_simulation_explanation/MOTION_SIMULATION_TUTORIAL.md) brings
+together Modules 0 and 1 (the project map and rotation mathematics), expanded derivations, code and test references,
 worked examples, runnable snippets, and self-check answers. Its nine-module reading plan describes the continuation.
-[LESSON_2_THE_LOADER.md](docs/step3_simulation_explanation/LESSON_2_THE_LOADER.md) is the guided build of the
+[LESSON_2_THE_LOADER.md](docs/step_3/step3_simulation_explanation/LESSON_2_THE_LOADER.md) is the guided build of the
 course's Lesson 2: the loader's contract, mathematics, pseudocode, tests and drills, without the finished code.
+[LESSON_4_5_THE_MODEL.md](docs/step_3/step3_simulation_explanation/LESSON_4_5_THE_MODEL.md) is the guided build of
+Lessons 4 and 5. It covers the reference TCN-P, and TCN-EVF, a network designed for this suit: equivariant heading
+evidence and a learned von Mises filter. It ends with the references to watch and read.
+[LESSON_6_THE_LOSSES.md](docs/step_3/step3_simulation_explanation/LESSON_6_THE_LOSSES.md) and
+[LESSON_7_THE_TRAINING_LOOP.md](docs/step_3/step3_simulation_explanation/LESSON_7_THE_TRAINING_LOOP.md) build
+`loss.py`, `train.py` and a launcher script. The folder's
+[README.md](docs/step_3/step3_simulation_explanation/README.md) gives the order and the format.

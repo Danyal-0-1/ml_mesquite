@@ -2476,3 +2476,147 @@ loop (Lessons 4 to 7) remain Danyal's to write.
 
 On this Mac, `ds[i]` took 9.18 ms (median of 200 random validation windows; 90th percentile 17.40 ms), and
 `collate` took 1.87 ms for 32 items (4.12 ms with `torch.stack`).
+
+## 2026-11-25 · Lessons 4 and 5 as a guided build; TCN-EVF; the kit's receptive-field test fixed
+
+**Request.** Danyal asked for the next lesson, on the code of the model, in the format of `LESSON_2_THE_LOADER.md`,
+with:
+- the reference TCN;
+- "a novel architecture … specifically designed for this system";
+- the papers, the literature and the references to watch and read.
+
+**What was written.** `docs/step_3/step3_simulation_explanation/LESSON_4_5_THE_MODEL.md` covers six functions for
+`mesqsim/learn/models.py`, each with a front (contract, mathematics, probes, a check script with its exact output)
+and a folded back.
+- **TCN-P**: `CausalConv1d`, `TemporalBlock` and `TCN`, the reference of Step 3 brief §7.2.
+- **TCN-EVF**: `heading_evidence`, `vm_scan` and `TCNEVF`, designed here.
+  - It computes two parameter-free heading evidences from the existing 37 inputs: the rate evidence of RIGID,
+    generalised to every pod, and a pose evidence.
+  - It weights them with complex gains from an invariant context TCN, and integrates them in a learned von Mises
+    filter.
+  - It is exactly equivariant to turning one pod: a theorem in the lesson (§3.5), and a test.
+  - It has the same input and output contract as TCN-P, so Lessons 6 to 8 serve both.
+
+**Choices.**
+- **The back holds reference code.** Danyal's tutoring format asks for a reference function in every back (item 12).
+  That is the same exception to CLAUDE.md rule 14 and Step 3 brief §7.5 as on 2026-11-23 and 2026-11-24, at the
+  request of the person the rule protects. The code is folded, after a 15-minute attempt. Nothing was written to
+  `mesqsim/learn/`, and the losses and the training loop (Lessons 6 and 7) remain Danyal's to write.
+- **TCN-EVF is a proposal, not a result.** The lesson claims only what was run: its equivariance, its causality, its
+  size, its speed, and that it fits one batch. Whether it beats TCN-P is left to §8's comparison on validation.
+- **The kit's receptive-field test was wrong, and is fixed.**
+  - `test_receptive_field_and_causality` asserted, in float32 with `allclose`'s default tolerance, that a change
+    252 steps back moves step 399. With PyTorch's default initialisation that change is only 7.8e-9 to 1.6e-8
+    (seeds 0–3), so the test failed on a correct TCN for 20 seeds out of 20.
+  - It now runs in float64 with an absolute tolerance of 1e-12.
+  - The fixed test passes for the reference TCN. It fails for look-ahead padding (its first assertion) and for a
+    missing dilation (its third).
+- **Links repaired.** The folder move of `130e391` broke the relative links of `LESSON_2_THE_LOADER.md` (21) and
+  `MOTION_SIMULATION_TUTORIAL.md` (210), and the paths in `REPOSITORY_GUIDE.md`. Each link gained one `../`; the diff
+  changes nothing else, and every link resolves.
+
+**Checks.** These were run on 2026-11-25 against a scratch reference in a scratch copy of the package, outside the
+repository (torch 2.14.1, Apple M2 Pro, `twin_v1`):
+- **The six check scripts** of the lesson print the outputs it shows, and pass ruff. The test of its §5 passes (3
+  cases) against the reference, and skips in this repository, where `models.py` does not exist yet.
+- **Sizes.** 142,595, 145,667 and 146,184 parameters; the receptive field is 253, and the earliest step reaching 399
+  is 147.
+- **The kit's network tests** (`-k "parameter_counts or receptive or common_turn"`): 3 passed.
+- **Equivariance.** TCN-EVF with random weights, for one pod turned by 30°, 90° and 180°: the output turns by −γ,
+  with a worst deviation of 1.8e-4°. An untrained TCN-EVF behind a scratch wrapper passes the kit's turned-pod test.
+- **The evidence on the validation split** (74 sessions):
+  - HipsAlt's rate evidence alone, summed over 8 s, has a median error of 11.24°;
+  - while walking its offset is −3.4°, with resultant length 0.95;
+  - the thigh's rate offset while walking is −180.0° (R 0.46);
+  - the shin's pose-y offset is 16.4° (R 0.58).
+- **Speed.** One batch (480, 37, 576), forward and backward: 0.219 s (TCN-P) and 0.288 s (TCN-EVF) on the GPU, and
+  5.55 s and 6.75 s on the CPU.
+- **Fitting one batch.** 60 sequences of `val_KIT_12_v0`, 300 Adam steps with a throwaway cosine loss:
+  - TCN-P goes from a median error of 80.11° to 0.84°;
+  - TCN-EVF from 75.31° to 1.80°.
+
+**Added 2026-11-26.** At Danyal's request, the lesson now cites H. B. Mitchell, *Multi-Sensor Data Fusion: An
+Introduction* (Springer, 2007).
+- §3.8 maps the book's chapters onto the lesson, and §4.4–4.6 and §11 point to them.
+- The chapters are cited by title and first page from the 2007 contents on Google Books; Springer's pages needed a
+  login, and chapter and section numbers were not visible, so none are cited.
+- §3.8 adds a bridge from Gaussian to von Mises fusion. Its numbers come from numpy: inverse-variance 13.0000° against
+  the von Mises sum's 13.0003°; and, at λ = 0.99005, λκ = 990.05 against the Gaussian prediction's 47.619 for κ = 1000.
+  The bridge shows that a fixed λ forgets confident beliefs far more slowly than a Kalman prediction would.
+
+## 2026-11-27 · Lessons 6 and 7 as guided builds; the folder README; TCN-P needs a bounded log κ
+
+**Request.** Danyal asked for "the same files for the train.py and the loss.py", and for the README files. The lessons
+are in `docs/step_3/step3_simulation_explanation/`:
+- `LESSON_6_THE_LOSSES.md`: four functions of `mesqsim/learn/loss.py`;
+- `LESSON_7_THE_TRAINING_LOOP.md`: four functions of `mesqsim/learn/train.py`, the launcher `scripts/train_tcnp.py`,
+  and `soft_clamp` and `PodTCN` for `models.py`;
+- a `README.md` for the folder, with the order and the format.
+
+`docs/step_3/README.md` and `REPOSITORY_GUIDE.md` now point to them.
+
+**Choice.** The backs hold reference code because Danyal's tutoring format asks for it: the same exception to
+CLAUDE.md rule 14 and Step 3 brief §7.5 as on 2026-11-23 to 2026-11-25. Nothing was written to `mesqsim/learn/` or
+`scripts/`.
+
+**What the verification changed, each measured on this Mac.**
+
+*The losses.*
+- **Select the scored cells first** (`x[mask]`), instead of multiplying by the mask.
+  - A NaN in an unscored cell made the multiplied mean NaN; the selected mean gave 2.0.
+  - An infinite κ in an unscored cell gave the gradient NaN under `torch.where`, and 0.0 with selection.
+- **Normalise with `F.normalize`.** Dividing by the norm plus 1e-8 shifted G5's last row from −3.3054 to −3.3053.
+- **Compute 1 − cos d as half the squared chord.** In float32 at d = 1e-3 rad, the dot product gives 4.768372e-07
+  and the chord 5.000001e-07; the truth is 5e-07.
+
+*The bound on TCN-P's log κ.* The runs were on the 1/16 part: 4 epochs, seed 0, `mps`.
+- **Raw `TCN(37)`.**
+  - With the course's recipe (the cos loss for 2 epochs, then the NLL), the validation NLL reached 3.0e24 at step 25,
+    and the loss was NaN at step 164.
+  - With κ also fitted on the detached direction during the cos epochs, it was NaN at step 41.
+- **A hard `torch.clamp(-5, 12)`**, as LEARN_THE_MODEL suggested, cost the direction 12° at the switch (a median of
+  40.86° → 52.99°). Its best validation NLL was 2.033.
+- **A tanh bound (`PodTCN`)** kept the direction intact (40.86° → 39.56°), with a best validation NLL of 1.826.
+- **The decision.** The lessons keep the course's recipe, with `PodTCN`. LEARN_THE_MODEL's Lesson 5 hint now says
+  "bound smoothly" and points to the evidence. The κ-fit recipe is a drill: bounded, it slowed the direction (0.5313
+  against 0.5246 at step 150), and its best validation NLL was 2.399.
+
+*The runs, as evidence for the lesson, not results.* TCN-EVF trained with the same loop; it kept step 225 (NLL 1.890,
+a median of 33.72°).
+- On the 1/16 part, both networks' validation NLL rose in the NLL phase while their median error fell. κ fitted the
+  30 training sessions.
+- This is one seed on 1/16 of the data, and not a comparison.
+
+**Checks.** These were run on 2026-11-27 against scratch references in a scratch copy of the package; the
+checkpoints went to a scratch folder.
+- **The kit.** All of `tests/test_model_kit.py` gave 6 passed and 8 skipped. The overfit test's loss fell to 0.8 %
+  of its start, and two CPU runs ended with identical weights.
+- **The check scripts.** The ten of the two lessons print their expected outputs and pass ruff.
+- **The lessons' own tests** passed against the references (6) and skip in this repository.
+- **The baselines on the 1,000 fixed validation windows** (3,932,809 cells), with θ̂ = 0: a cos loss of 1.0293, a
+  median of 90.76°, and an NLL of log 2π = 1.8379.
+- **Timing on `mps`.** TCN-P takes 0.246 s per batch and 22.7 s per epoch of the 1/16 part. TCN-EVF takes 0.346 s
+  per batch and 28.9 s per epoch. A validation takes 3.3 s and 5.0 s.
+- **Docs.** The link, guide and hygiene tests pass, and every relative link in the folder resolves.
+  `mesqsim/learn/models.py` exists but is empty (untracked), so the kit's network tests now fail with
+  `no attribute 'TCN'` rather than skip, until `TCN` is written.
+
+## 2026-11-28 · `loss.py` and `train.py` written in full, at Danyal's request
+
+**Request.** Danyal is short of time and is writing `models.py`: "you write the train.py and loss.py ... based on the
+explanations you gave me and the pipeline."
+
+**Choice.** This is the same exception to CLAUDE.md rule 14 and Step 3 brief §7.5 as before, now for whole files, at
+the request of the person the rule protects.
+- `mesqsim/learn/loss.py` and `mesqsim/learn/train.py` are the references of Lessons 6 and 7, byte for byte those
+  verified on 2026-11-27.
+- `train.py` imports nothing from `models.py`, so it trains any module that returns (N, 3, T).
+- `models.py`, still empty, and the launcher `scripts/train_tcnp.py` remain Danyal's to write. For TCN-P they need
+  Lesson 7 §4.0's `PodTCN`: a raw `TCN(37)` went NaN after the switch to the NLL.
+
+**Checks.**
+- ruff passes on both files.
+- In the repository, `tests/test_model_kit.py -k "nll or loss"` gave 3 passed.
+- The overfit and determinism test needs `models.TCN`. It passed in the scratch copy with the reference `TCN`, with
+  these two files identical (`cmp`): 4 passed with the loss tests.
+- Until `models.py` defines `TCN`, the kit's network tests fail rather than skip, because the module exists.

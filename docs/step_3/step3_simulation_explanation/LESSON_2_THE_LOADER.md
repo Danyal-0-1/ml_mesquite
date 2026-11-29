@@ -1,7 +1,7 @@
 # Lesson 2, built by you: the loader for TCN-P
 
 Prepared on 2026-11-22 against `main` at `14cc1fe`, with `twin_v1` present on this Mac. It expands Lesson 2 of
-[LEARN_THE_MODEL.md](../step_3/LEARN_THE_MODEL.md) in the style of
+[LEARN_THE_MODEL.md](../../step_3/LEARN_THE_MODEL.md) in the style of
 [MOTION_SIMULATION_TUTORIAL.md](MOTION_SIMULATION_TUTORIAL.md): first the idea and the mathematics, then the code,
 function by function.
 
@@ -22,7 +22,7 @@ Every number below was computed from `twin_v1` or measured on this Mac (Apple M2
 NumPy 2.4.6). Toy examples are marked as toys. Section 12 lists how each number was obtained.
 
 **Where your code goes.** The kit's tests import `mesqsim.learn.loader`
-([tests/test_model_kit.py:135](../../tests/test_model_kit.py#L135)). The `loader.py` at the repository root holds
+([tests/test_model_kit.py:135](../../../tests/test_model_kit.py#L135)). The `loader.py` at the repository root holds
 your Lesson 1 script, and no test imports it. Keep that script (rename it if you like, for example
 `lesson1_open_twin.py`) and create `mesqsim/learn/loader.py` for this lesson. The same goes later for `models.py`,
 `loss.py` and `train.py`: the tests look for them in `mesqsim/learn/`.
@@ -80,7 +80,7 @@ cannot be indexed. Our windows form a fixed, countable list, so map-style is the
 (chapter 1's `FrenchDeck`, chapter 12), a map-style dataset is simply an object that follows the sequence protocol.
 
 **Why not load everything into memory.** One training step of `twin_v1` holds about 1.4 KB of arrays, so the
-training split is about 24 GB once decompressed ([DATASET_CARD.md §5.5](../step_3/DATASET_CARD.md)). This Mac has
+training split is about 24 GB once decompressed ([DATASET_CARD.md §5.5](../../step_3/DATASET_CARD.md)). This Mac has
 17 GB. So each item is read from disk when it is needed.
 
 ---
@@ -110,7 +110,7 @@ N = 15·B. Sequence n is pod p of item b, where n = 15·b + p.
 - **I8.** In a batch, sequence n is pod n mod 15 of item ⌊n/15⌋.
 
 The kit's three loader tests check I1, I3, I4 and part of I7
-([tests/test_model_kit.py:145-173](../../tests/test_model_kit.py#L145-L173)). Your own tests (§5) check the rest.
+([tests/test_model_kit.py:145-173](../../../tests/test_model_kit.py#L145-L173)). Your own tests (§5) check the rest.
 
 ---
 
@@ -126,7 +126,7 @@ The kit's three loader tests check I1, I3, I4 and part of I7
 | $H = W - L$ | the warm-up | 256 steps (8 s) |
 | $R$ | the network's receptive field (Lesson 4) | 253 steps |
 
-The reference rule is `mesqsim.learn.store.windows` ([mesqsim/learn/store.py:395](../../mesqsim/learn/store.py#L395)):
+The reference rule is `mesqsim.learn.store.windows` ([mesqsim/learn/store.py:395](../../../mesqsim/learn/store.py#L395)):
 
 ```python
 ends = np.arange(WINDOW_STEPS, steps + 1, LOSS_STEPS)
@@ -226,7 +226,7 @@ $$
 A cell is excluded for either of two independent reasons:
 - **an incomplete history** (the warm-up, §3.2);
 - **a meaningless target**: the pod is absent or off, the phone has not been zeroed yet, or the step is inside a
-  transition. The first two are stored as 0 ([DATASET_CARD.md §5.2](../step_3/DATASET_CARD.md)). Inside a
+  transition. The first two are stored as 0 ([DATASET_CARD.md §5.2](../../step_3/DATASET_CARD.md)). Inside a
   transition the stored value is the blend's, a plausible angle that no real motion produced: in the validation
   split, 2,258,768 of the 8,369,798 invalid ε cells are nonzero, all of them in transitions.
 
@@ -261,7 +261,7 @@ z_{t,p} = \big[\; x^{\text{pod}}_{t,p} \;;\; x^{\text{phone}}_{t} \;;\; x^{\text
 \in \mathbb{R}^{8+8+6+15} = \mathbb{R}^{37}.
 $$
 
-| channels | block | contents ([DATASET_CARD.md §5.2](../step_3/DATASET_CARD.md)) |
+| channels | block | contents ([DATASET_CARD.md §5.2](../../step_3/DATASET_CARD.md)) |
 |---|---|---|
 | 0-7 | `x_pod[t, p]` | tilt (3, a unit vector), rate between fresh samples (3, rad/s), age (1, s), held (1) |
 | 8-15 | `x_phone[t]` | the phone's eight, with "orientation only" in place of held; the same for every pod |
@@ -298,7 +298,7 @@ input that carries ε.
 
 **One function for training and scoring.** Lesson 8's wrapper must build exactly these inputs for a whole session.
 If training and scoring build them differently, the scored model is not the trained one, and that bug passes every
-unit test ([LEARN_THE_MODEL.md](../step_3/LEARN_THE_MODEL.md), self-check 6). Google's *Rules of Machine Learning*
+unit test ([LEARN_THE_MODEL.md](../../step_3/LEARN_THE_MODEL.md), self-check 6). Google's *Rules of Machine Learning*
 (rule 32) says the same: re-use code between the training pipeline and the serving pipeline whenever possible.
 
 ### 3.5 Batching: stacking and flattening
@@ -342,7 +342,7 @@ $\bar\rho$ near 0, so $B_{\rm eff}$ is near 32. This is Kish's design effect fro
 ### 3.7 Reading from HDF5, and the throughput budget
 
 **What a slice reads.** `g["x_pod"][s:e]` asks HDF5 for rows s to e − 1, and HDF5 reads and decompresses only the
-chunks those rows touch. The chunks hold 2,048 steps ([mesqsim/learn/store.py:174](../../mesqsim/learn/store.py#L174));
+chunks those rows touch. The chunks hold 2,048 steps ([mesqsim/learn/store.py:174](../../../mesqsim/learn/store.py#L174));
 one chunk of `x_pod` is 2,048·15·8·4 = 983,040 bytes. A window touches two chunks when it straddles a chunk
 boundary, that is, when $s \bmod 2048 > 2048 - 576 = 1472$. The reference starts are multiples of 320, and
 $\gcd(320, 2048) = 64$, so $s \bmod 2048$ runs evenly through the 32 multiples of 64 below 2,048. Eight of them
@@ -557,7 +557,7 @@ dtype('float64')
 
 **Style.**
 - **Keep it pure:** no file, no torch, no global state. Lesson 8's wrapper and your tests can call it without data.
-- **Check the pod count against `N_PODS`** ([mesqsim/body.py:67](../../mesqsim/body.py#L67)) instead of writing 15.
+- **Check the pod count against `N_PODS`** ([mesqsim/body.py:67](../../../mesqsim/body.py#L67)) instead of writing 15.
   You may also name the width, for example `N_INPUTS = 8 + 8 + 6 + N_PODS`, for the tests and Lesson 5.
 - **Shape comments** such as `# (T, 15, 8)` after an array line are the one kind of "what" comment that pays for
   itself in array code.
@@ -568,7 +568,7 @@ dtype('float64')
 1. Tomorrow, rewrite it from a blank file in 10 minutes without notes, and run the test.
 2. Prove $A e_p = A_{:,p}$ on paper, then check it in NumPy for a random 64 × 15 matrix.
 3. Write TCN-J's 25-input builder for one joint (parent pod 8, child pod 8, `x_joint` 6, joint-type one-hot 3), and
-   compare it with `_tcn_j_input` in [tests/test_model_kit.py:209](../../tests/test_model_kit.py#L209). TCN-J will
+   compare it with `_tcn_j_input` in [tests/test_model_kit.py:209](../../../tests/test_model_kit.py#L209). TCN-J will
    need it after the two days.
 4. Explain why the phone's 8 numbers are repeated for every pod instead of fed once. (The network sees one pod's
    sequence at a time, so each sequence must carry the anchor.)
@@ -911,7 +911,7 @@ file's contents and i.
 | 2 | tuple unpacking: `name, a, b = ("s", 0, 5)` | a `Window` is a tuple. Let the `IndexError` propagate: `for item in ds` stops on it, through the iteration fallback of chapter 17 |
 | 3 | your `_group` | |
 | 4 | h5py slicing, `dataset[a:b]`, which returns a NumPy array | reads only the chunks it needs. Never read `[:]` and slice afterwards |
-| 5 | `read_targets(group, start, end)` ([mesqsim/learn/targets.py:36](../../mesqsim/learn/targets.py#L36)) | the labels' only door |
+| 5 | `read_targets(group, start, end)` ([mesqsim/learn/targets.py:36](../../../mesqsim/learn/targets.py#L36)) | the labels' only door |
 | 6 | `.T`, then `np.ascontiguousarray` | (W, 15) to (15, W), dense |
 | 7 | your `loss_mask` | |
 | 8 | a dict literal with the three keys | the keys are the contract; `Item` documents them |
@@ -1113,7 +1113,7 @@ proportion and never changes between runs.
 
 Put them in a file of your own, for example `tests/test_my_loader.py`; the kit's `tests/test_model_kit.py` stays as
 it is. Tests that need `twin_v1` skip cleanly without it, as the kit's `_loader_pair` does
-([tests/test_model_kit.py:135](../../tests/test_model_kit.py#L135)).
+([tests/test_model_kit.py:135](../../../tests/test_model_kit.py#L135)).
 
 ### 5.1 One test written out, as a model for the others
 
@@ -1173,7 +1173,7 @@ def test_pod_inputs_places_each_block_in_its_channels():
 
 1. **Write the contract first.** A docstring's first line says what the function returns; then come shapes, dtypes
    and units. The reader needs the contract, not the story (PEP 257; this repository's modules, for example
-   [mesqsim/learn/targets.py](../../mesqsim/learn/targets.py)).
+   [mesqsim/learn/targets.py](../../../mesqsim/learn/targets.py)).
 2. **Put the units in the name or in the contract.** `theta` is radians by contract. Any new variable carries its
    unit: `_rad`, `_s` (CLAUDE.md, Practicalities). A unit error is this project's most likely silent bug.
 3. **No magic numbers.** Import `N_PODS`, `WINDOW_STEPS`, `LOSS_STEPS` and `PARTS`, and read the other sizes from the
@@ -1320,12 +1320,12 @@ format.
 ## 11. References
 
 **The course and the repository.**
-- [LEARN_THE_MODEL.md](../step_3/LEARN_THE_MODEL.md), Lesson 2; [DATASET_CARD.md](../step_3/DATASET_CARD.md), §5;
-  the Step 3 brief, [§7.4 and §7.5](../brief/STEP3_BRIEF.md).
-- [mesqsim/learn/store.py:395](../../mesqsim/learn/store.py#L395) (`windows`),
-  [mesqsim/learn/targets.py:36](../../mesqsim/learn/targets.py#L36) (`read_targets`),
-  [mesqsim/learn/contract.py:59](../../mesqsim/learn/contract.py#L59) (`SessionInputs.from_group`, which Lesson 8's
-  wrapper receives), [tests/test_model_kit.py:135-173](../../tests/test_model_kit.py#L135-L173) (the loader tests).
+- [LEARN_THE_MODEL.md](../../step_3/LEARN_THE_MODEL.md), Lesson 2; [DATASET_CARD.md](../../step_3/DATASET_CARD.md), §5;
+  the Step 3 brief, [§7.4 and §7.5](../../brief/STEP3_BRIEF.md).
+- [mesqsim/learn/store.py:395](../../../mesqsim/learn/store.py#L395) (`windows`),
+  [mesqsim/learn/targets.py:36](../../../mesqsim/learn/targets.py#L36) (`read_targets`),
+  [mesqsim/learn/contract.py:59](../../../mesqsim/learn/contract.py#L59) (`SessionInputs.from_group`, which Lesson 8's
+  wrapper receives), [tests/test_model_kit.py:135-173](../../../tests/test_model_kit.py#L135-L173) (the loader tests).
 
 **PyTorch.**
 - *Datasets & DataLoaders*: <https://docs.pytorch.org/tutorials/beginner/basics/data_tutorial.html>
