@@ -1,0 +1,6 @@
+- [Step 3: Markdown explanation files only when asked](step3-no-explanation-md.md) — DATASET_CARD + LEARN_THE_MODEL done 2026-11-21; the rest still deferred
+- [Repository state after Step 3](step3-worktree-and-state.md) — one folder, one branch (main); all published on GitHub 2026-11-21
+- [Long runs on this Mac](long-runs-on-this-mac.md) — detach, checkpoint, 4-5 workers, mp.Pool; outputs in ../mesquite_work/outputs
+- [Paper kept local](paper-kept-local.md) — final_paper/ and WORKLOG.local.md are git-excluded; never commit or push them
+- [Lesson tutoring format](lesson-tutoring-format.md) — one loader function per turn, math + each line; full code only on request, logged in WORKLOG; short answers to quick questions
+- [Second machine: RTX 3080 laptop](second-machine-gaming-laptop.md) — took over training and the paper 2026-11-29; code moved by zip, pushed from there (branch s3-models-training)
