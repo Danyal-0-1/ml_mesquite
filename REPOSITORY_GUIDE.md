@@ -44,8 +44,10 @@ ml_mesquite/
 ├── docs/                   documents, results and validation                            [1, 2, 3]
 │   ├── brief/              the three briefs, the specification (never edited)          [1, 2, 3]
 │   ├── explain/            the explanation pipeline                                     [2]
+│   ├── visualizations/     interactive explainers from work sessions (architecture, rotation frames)   [3]
 │   └── figures/            the figures of the results documents                         [1, 2, 3]
 ├── project_explanations/   the two datasets explained (Danyal's request)                [2]
+├── claude_memory/          notes kept by Claude Code sessions on the Mac                [3]
 └── .github/workflows/      CI on every push: ruff, the tests, the quick validation      [1]
 ```
 
@@ -227,3 +229,8 @@ evidence and a learned von Mises filter. It ends with the references to watch an
   histories, the official scorer's output, the turned-pod test and the split check
   ([split_check.py](docs/step_3/results/logs/split_check.py)) are in
   [logs/](docs/step_3/results/logs/split_check.txt).
+- **One session through the page (2026-11-30).** [scripts/make_bvh_output.py](scripts/make_bvh_output.py) draws
+  one held-out twin session with the page twin, uncorrected and corrected by TCN-P and by TCN-EVF (with the true
+  heading and RIGID+GEO as references), into `outputs/bvh_output/` (git-ignored: the BVH files are derived from
+  AMASS motion). The report, its figures and its numbers are in
+  [docs/step_3/results/bvh_through_models/](docs/step_3/results/bvh_through_models/README.md).

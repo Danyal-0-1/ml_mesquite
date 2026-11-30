@@ -1,0 +1,168 @@
+<div id="mqr-reference-frames">
+  <style>
+    #mqr-reference-frames { color: var(--foreground); display: grid; gap: calc(var(--font-size-base) * 1); }
+    #mqr-reference-frames .mqr-heading { padding-inline-end: 90px; }
+    #mqr-reference-frames .mqr-control-head { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--font-size-base) * .5); }
+    #mqr-reference-frames .mqr-value { white-space: nowrap; }
+    #mqr-reference-frames .mqr-plot { min-width: 0; }
+    #mqr-reference-frames .mqr-svg { display: block; width: 100%; height: auto; overflow: visible; }
+    #mqr-reference-frames .mqr-svg text { fill: var(--foreground); font: inherit; }
+    #mqr-reference-frames .mqr-axes { color: var(--muted-foreground); }
+    #mqr-reference-frames .mqr-circle { color: var(--border); }
+    #mqr-reference-frames .mqr-true { color: var(--viz-series-1); }
+    #mqr-reference-frames .mqr-report { color: var(--viz-series-2); }
+    #mqr-reference-frames .mqr-legend { display: flex; flex-wrap: wrap; gap: calc(var(--font-size-base) * .5) calc(var(--font-size-base) * 1.5); }
+    #mqr-reference-frames .mqr-key { display: inline-flex; align-items: center; gap: calc(var(--font-size-base) * .5); }
+    #mqr-reference-frames .mqr-swatch { width: 28px; height: 12px; flex-shrink: 0; }
+  </style>
+  <h3 class="mqr-heading">Pose and reference</h3>
+  <div class="viz-controls">
+    <label class="form-label" for="mqr-alpha">
+      <span class="mqr-control-head"><span>True pose relative to phone α</span><output class="mqr-value tabular-nums" id="mqr-alpha-value" for="mqr-alpha">90°</output></span>
+      <input class="form-range" id="mqr-alpha" type="range" min="-180" max="180" step="1" value="90">
+    </label>
+    <label class="form-label" for="mqr-epsilon">
+      <span class="mqr-control-head"><span>Reference error ε</span><output class="mqr-value tabular-nums" id="mqr-epsilon-value" for="mqr-epsilon">90°</output></span>
+      <input class="form-range" id="mqr-epsilon" type="range" min="-180" max="180" step="1" value="90">
+    </label>
+  </div>
+  <div class="mqr-plot" id="mqr-plot">
+    <svg class="mqr-svg" id="mqr-svg" role="img" aria-labelledby="mqr-title mqr-description" width="320" height="260" viewBox="0 0 320 260">
+      <title id="mqr-title">Pod forward directions in phone coordinates</title>
+      <desc id="mqr-description">True pose 90 degrees; reference error 90 degrees; reported angle relative to phone 0 degrees.</desc>
+      <defs>
+        <marker class="mqr-true" id="mqr-true-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"></path></marker>
+        <marker class="mqr-report" id="mqr-report-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"></path></marker>
+      </defs>
+      <circle class="mqr-circle" id="mqr-circle" cx="160" cy="145" r="86" fill="none" stroke="currentColor" stroke-width="1"></circle>
+      <g class="mqr-axes" fill="none" stroke="currentColor" stroke-width="1">
+        <line id="mqr-axis-x" x1="60" y1="145" x2="260" y2="145"></line>
+        <line id="mqr-axis-y" x1="160" y1="45" x2="160" y2="245"></line>
+      </g>
+      <text id="mqr-label-x" x="312" y="167" text-anchor="end">Phone +x</text>
+      <text id="mqr-label-y" x="160" y="31" text-anchor="middle">Phone +y</text>
+      <line class="mqr-true" id="mqr-true-vector" x1="160" y1="145" x2="160" y2="59" stroke="currentColor" stroke-width="4" marker-end="url(#mqr-true-arrow)"></line>
+      <line class="mqr-report" id="mqr-report-vector" x1="160" y1="145" x2="246" y2="145" stroke="currentColor" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#mqr-report-arrow)"></line>
+      <circle id="mqr-origin" cx="160" cy="145" r="3" fill="currentColor"></circle>
+    </svg>
+  </div>
+  <div class="mqr-legend" aria-label="Vector legend">
+    <span class="mqr-key"><svg class="mqr-swatch mqr-true" aria-hidden="true"><line x1="0" y1="6" x2="28" y2="6" stroke="currentColor" stroke-width="4"></line></svg>True pod forward</span>
+    <span class="mqr-key"><svg class="mqr-swatch mqr-report" aria-hidden="true"><line x1="0" y1="6" x2="28" y2="6" stroke="currentColor" stroke-width="2.5" stroke-dasharray="7 5"></line></svg>Reported pod forward</span>
+  </div>
+  <div aria-live="polite" aria-atomic="true">Reported angle relative to phone β: <output class="tabular-nums" id="mqr-beta">0°</output><span class="sr-only" id="mqr-accessible-state"></span></div>
+  <script>
+    (() => {
+      const root = document.getElementById('mqr-reference-frames');
+      const byId = id => root.querySelector('#' + id);
+      const alphaInput = byId('mqr-alpha');
+      const epsilonInput = byId('mqr-epsilon');
+      const alphaValue = byId('mqr-alpha-value');
+      const epsilonValue = byId('mqr-epsilon-value');
+      const betaValue = byId('mqr-beta');
+      const accessibleState = byId('mqr-accessible-state');
+      const description = byId('mqr-description');
+      const plot = byId('mqr-plot');
+      const svg = byId('mqr-svg');
+      const trueVector = byId('mqr-true-vector');
+      const reportVector = byId('mqr-report-vector');
+      const wrap = degrees => {
+        const value = ((degrees + 180) % 360 + 360) % 360 - 180;
+        return value === -180 ? 180 : value;
+      };
+      const defaults = { alpha: 90, epsilon: 90 };
+      let state = { ...defaults };
+      let shown = { alpha: 90, beta: 0 };
+      let geometry = { cx: 160, cy: 145, radius: 86 };
+      let animation = 0;
+      const attrs = (element, values) => Object.entries(values).forEach(([key, value]) => element.setAttribute(key, String(value)));
+      const degreesText = value => `${Object.is(value, -0) ? 0 : value}°`;
+      function draw() {
+        const { cx, cy, radius } = geometry;
+        for (const [line, angle] of [[trueVector, shown.alpha], [reportVector, shown.beta]]) {
+          const radians = angle * Math.PI / 180;
+          attrs(line, { x1: cx, y1: cy, x2: cx + radius * Math.cos(radians), y2: cy - radius * Math.sin(radians) });
+        }
+      }
+      function resize() {
+        const width = Math.max(1, Math.round(plot.getBoundingClientRect().width));
+        const height = Math.min(360, Math.max(260, Math.round(width * .6)));
+        const cx = width / 2;
+        const cy = height / 2 + 15;
+        const radius = Math.max(20, Math.min((width - 168) / 2, (height - 88) / 2));
+        geometry = { cx, cy, radius };
+        attrs(svg, { width, height, viewBox: `0 0 ${width} ${height}` });
+        attrs(byId('mqr-circle'), { cx, cy, r: radius });
+        attrs(byId('mqr-axis-x'), { x1: cx - radius - 14, y1: cy, x2: cx + radius + 14, y2: cy });
+        attrs(byId('mqr-axis-y'), { x1: cx, y1: cy - radius - 14, x2: cx, y2: cy + radius + 14 });
+        attrs(byId('mqr-label-x'), { x: width - 8, y: cy + 22 });
+        attrs(byId('mqr-label-y'), { x: cx, y: cy - radius - 28 });
+        attrs(byId('mqr-origin'), { cx, cy });
+        draw();
+      }
+      function render(animate = false) {
+        const target = { alpha: state.alpha, beta: wrap(state.alpha - state.epsilon) };
+        alphaInput.value = String(state.alpha);
+        epsilonInput.value = String(state.epsilon);
+        alphaValue.textContent = degreesText(state.alpha);
+        epsilonValue.textContent = degreesText(state.epsilon);
+        betaValue.textContent = degreesText(target.beta);
+        alphaInput.setAttribute('aria-valuetext', `${state.alpha} degrees`);
+        epsilonInput.setAttribute('aria-valuetext', `${state.epsilon} degrees`);
+        const summary = `True pose ${state.alpha} degrees; reference error ${state.epsilon} degrees; reported angle relative to phone ${target.beta} degrees.`;
+        description.textContent = summary;
+        accessibleState.textContent = ` True pose ${state.alpha} degrees; reference error ${state.epsilon} degrees.`;
+        cancelAnimationFrame(animation);
+        if (!animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          shown = target;
+          draw();
+          return;
+        }
+        const start = { ...shown };
+        const startTime = performance.now();
+        function step(now) {
+          const progress = Math.min(1, (now - startTime) / 120);
+          const eased = 1 - (1 - progress) ** 3;
+          shown = { alpha: start.alpha + wrap(target.alpha - start.alpha) * eased, beta: start.beta + wrap(target.beta - start.beta) * eased };
+          draw();
+          if (progress < 1) animation = requestAnimationFrame(step);
+          else shown = target;
+        }
+        animation = requestAnimationFrame(step);
+      }
+      function restore(saved) {
+        const content = saved && (saved.modelContent || saved);
+        const valid = value => typeof value === 'number' && Number.isFinite(value) && value >= -180 && value <= 180;
+        state = {
+          alpha: valid(content?.truePodAngleDeg) ? Math.round(content.truePodAngleDeg) : defaults.alpha,
+          epsilon: valid(content?.referenceErrorDeg) ? Math.round(content.referenceErrorDeg) : defaults.epsilon
+        };
+        render();
+      }
+      function persist() {
+        try {
+          if (typeof window.openai?.setWidgetState !== 'function') return;
+          Promise.resolve(window.openai.setWidgetState({
+            modelContent: { truePodAngleDeg: state.alpha, referenceErrorDeg: state.epsilon, reportedAngleDeg: wrap(state.alpha - state.epsilon) },
+            privateContent: { version: 1 }
+          })).catch(() => {});
+        } catch (_) {}
+      }
+      function onInput() {
+        state = { alpha: Number(alphaInput.value), epsilon: Number(epsilonInput.value) };
+        render(true);
+        persist();
+      }
+      alphaInput.addEventListener('input', onInput);
+      epsilonInput.addEventListener('input', onInput);
+      window.addEventListener('openai:set_globals', event => {
+        const globals = event.detail?.globals;
+        if (globals && Object.prototype.hasOwnProperty.call(globals, 'widgetState')) restore(globals.widgetState);
+      });
+      try { restore(window.openai?.widgetState); } catch (_) { restore(null); }
+      resize();
+      if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(plot);
+      else window.addEventListener('resize', resize);
+    })();
+  </script>
+</div>

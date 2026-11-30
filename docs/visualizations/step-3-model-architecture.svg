@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1037" role="img" aria-labelledby="arch-title arch-desc" class="step-three-architecture">
+  <title id="arch-title">Step 3 model architecture</title>
+  <desc id="arch-desc">Both per-pod models take 37 channels. TCN-P predicts heading components and softly bounded log concentration. TCN-EVF combines fixed complex evidence with gains and forgetting from an invariant context TCN, then scans a causal von Mises recurrence. Both TCNs use six residual blocks with dilations 1, 2, 4, 8, 16, and 32.</desc>
+  <style>
+    .step-three-architecture {
+      --ink: var(--foreground, #182332);
+      --quiet: var(--muted-foreground, #425268);
+      --surface: var(--background, #fff);
+      --rule: var(--border, #bdc9d6);
+      --series: var(--viz-series-1, #24689e);
+      --tint: color-mix(in srgb, var(--series) 10%, var(--surface));
+      color: var(--ink);
+      fill: currentColor;
+      font: 400 18px system-ui, sans-serif;
+    }
+    .step-three-architecture .title { font-size: 26px; font-weight: 500; }
+    .step-three-architecture .name { font-size: 21px; font-weight: 500; }
+    .step-three-architecture .label { font-weight: 500; }
+    .step-three-architecture .detail { fill: var(--quiet); }
+    .step-three-architecture .node { fill: var(--surface); stroke: var(--rule); }
+    .step-three-architecture .learned { fill: var(--tint); }
+    .step-three-architecture .line, .step-three-architecture .link {
+      fill: none;
+      stroke: var(--quiet);
+      stroke-width: 1.35;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .step-three-architecture .link { marker-end: url(#step-three-arrow); }
+    .step-three-architecture .junction { fill: var(--quiet); }
+  </style>
+  <defs>
+    <marker id="step-three-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1L7 4 1 7" fill="none" stroke="var(--quiet)" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <g text-anchor="middle">
+    <text class="title" x="260" y="31">Step 3 model architecture</text>
+
+    <rect class="node" x="8" y="48" width="504" height="60" rx="9"/>
+    <text class="label" x="260" y="73">Per-pod input · (N, 37, T)</text>
+    <text class="detail" x="260" y="96">Pod 8 · phone 8 · phone-relative rotation 6 · pod ID 15</text>
+
+    <path class="line" d="M260 108V122"/>
+    <path class="link" d="M260 122H130V139"/>
+    <path class="link" d="M260 122H390V139"/>
+    <circle class="junction" cx="260" cy="122" r="2"/>
+
+    <text class="name" x="130" y="164">TCN-P</text>
+    <rect class="node learned" x="8" y="176" width="244" height="55" rx="8"/>
+    <text class="label" x="130" y="198">Causal TCN · 37 → 3</text>
+    <text class="detail" x="130" y="220">1×1 head · 64 → 3</text>
+    <path class="link" d="M130 231V248"/>
+    <rect class="node" x="8" y="248" width="244" height="78" rx="8"/>
+    <text class="label" x="130" y="271">Output · (N, 3, T)</text>
+    <text class="detail" x="130" y="293">Raw cosine and sine</text>
+    <text class="detail" x="130" y="315">Soft-clamp log κ to (−5, 12)</text>
+
+    <text class="name" x="390" y="164">TCN-EVF</text>
+    <rect class="node" x="268" y="176" width="244" height="76" rx="8"/>
+    <text class="label" x="390" y="199">Heading evidence</text>
+    <text class="detail" x="390" y="220">Levelled rates and axes</text>
+    <text class="detail" x="390" y="242">in the phone frame</text>
+
+    <path class="line" d="M390 252V335"/>
+    <path class="link" d="M390 335H130V353"/>
+    <path class="link" d="M390 335V353"/>
+    <circle class="junction" cx="390" cy="335" r="2"/>
+
+    <rect class="node" x="8" y="353" width="244" height="96" rx="8"/>
+    <text class="label" x="130" y="379">Complex evidence <tspan font-style="italic">z</tspan></text>
+    <text class="detail" x="130" y="403">Rate · pose-x · pose-y</text>
+    <text class="detail" x="130" y="427">(N, 3, 2, T)</text>
+
+    <rect class="node" x="268" y="353" width="244" height="96" rx="8"/>
+    <text class="label" x="390" y="375">Invariant context</text>
+    <text class="detail" x="390" y="396">Pod, phone and ID · 31</text>
+    <text class="detail" x="390" y="417">Log magnitudes · 3</text>
+    <text class="detail" x="390" y="438">Normalized cross terms · 4</text>
+
+    <path class="link" d="M130 449V467"/>
+    <path class="link" d="M390 449V467"/>
+    <rect class="node" x="8" y="467" width="244" height="62" rx="8"/>
+    <text class="label" x="130" y="491">Normalize each evidence</text>
+    <text class="detail" x="130" y="515">z̃ = z / (1 + |z|)</text>
+
+    <rect class="node learned" x="268" y="467" width="244" height="62" rx="8"/>
+    <text class="label" x="390" y="491">Context TCN · 38 → 7</text>
+    <text class="detail" x="390" y="515">1×1 head · 64 → 7</text>
+
+    <path class="link" d="M73 529V552"/>
+    <path class="link" d="M322 529V540H183V552"/>
+    <path class="link" d="M451 529V552"/>
+
+    <rect class="node" x="8" y="552" width="244" height="62" rx="8"/>
+    <text class="label" x="130" y="576">Sum with 3 complex gains</text>
+    <text class="detail" x="130" y="600">eₜ = Σₖ aₖ(t) z̃ₖ(t)</text>
+
+    <rect class="node" x="268" y="552" width="244" height="62" rx="8"/>
+    <text class="label" x="390" y="576">Forgetting from logit dₜ</text>
+    <text class="detail" x="390" y="600">λₜ = exp(−softplus(dₜ))</text>
+
+    <path class="link" d="M130 614V635"/>
+    <path class="link" d="M390 614V635"/>
+    <rect class="node learned" x="41" y="635" width="438" height="64" rx="8"/>
+    <text class="label" x="260" y="660">Causal von Mises filter</text>
+    <text class="detail" x="260" y="685">hₜ = λₜ hₜ₋₁ + eₜ,   h₋₁ = 0</text>
+
+    <path class="link" d="M260 699V717"/>
+    <rect class="node" x="8" y="717" width="504" height="79" rx="8"/>
+    <text class="label" x="260" y="741">Output · (N, 3, T)</text>
+    <text class="detail" x="260" y="763">Re hₜ, Im hₜ, log κₜ</text>
+    <text class="detail" x="260" y="785">log κₜ = clamp(log_scale + log(|hₜ| + 10⁻¹²), −5, 12)</text>
+
+    <path d="M8 815H512" stroke="var(--rule)"/>
+    <text class="name" x="260" y="843">Causal TCN backbone architecture</text>
+
+    <g class="node learned">
+      <rect x="8" y="857" width="73" height="33" rx="5"/>
+      <rect x="94" y="857" width="73" height="33" rx="5"/>
+      <rect x="180" y="857" width="73" height="33" rx="5"/>
+      <rect x="266" y="857" width="73" height="33" rx="5"/>
+      <rect x="352" y="857" width="73" height="33" rx="5"/>
+      <rect x="438" y="857" width="74" height="33" rx="5"/>
+    </g>
+    <g class="label">
+      <text x="44.5" y="880">d = 1</text>
+      <text x="130.5" y="880">d = 2</text>
+      <text x="216.5" y="880">d = 4</text>
+      <text x="302.5" y="880">d = 8</text>
+      <text x="388.5" y="880">d = 16</text>
+      <text x="475" y="880">d = 32</text>
+    </g>
+    <path class="link" d="M81 873.5H94"/>
+    <path class="link" d="M167 873.5H180"/>
+    <path class="link" d="M253 873.5H266"/>
+    <path class="link" d="M339 873.5H352"/>
+    <path class="link" d="M425 873.5H438"/>
+    <text class="detail" x="260" y="915">Six residual blocks · 64 channels · 253-step receptive field</text>
+    <text class="detail" x="260" y="940">Block convolutions · kernel 3 · left padding 2d</text>
+
+    <rect class="node" x="39" y="953" width="150" height="38" rx="6"/>
+    <rect class="node" x="206" y="953" width="150" height="38" rx="6"/>
+    <circle class="node" cx="388" cy="972" r="14"/>
+    <rect class="node" x="421" y="953" width="91" height="38" rx="6"/>
+    <text class="detail" x="14" y="978">x</text>
+    <text x="114" y="978">Conv1d → ReLU</text>
+    <text x="281" y="978">Conv1d → ReLU</text>
+    <text class="label" x="388" y="978">+</text>
+    <text x="466.5" y="978">ReLU</text>
+    <path class="link" d="M23 972H39"/>
+    <path class="link" d="M189 972H206"/>
+    <path class="link" d="M356 972H374"/>
+    <path class="link" d="M402 972H421"/>
+    <path class="link" d="M29 972V1004H388V986"/>
+    <circle class="junction" cx="29" cy="972" r="2"/>
+    <text class="detail" x="260" y="1028">Skip · 1×1 projection in block 1 · identity in blocks 2–6</text>
+  </g>
+</svg>

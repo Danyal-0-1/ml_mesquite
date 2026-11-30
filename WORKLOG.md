@@ -2753,3 +2753,42 @@ chose the kept checkpoints as the headline, and the last weights of both runs as
   `last_weights/`, and `logs/` (training logs and histories with home paths replaced, scorer outputs, turned-pod
   test, split check).
 - Not in git: the checkpoints, the predictions and the score folders stay under `$MESQ_OUTPUT_DIR`.
+
+## 2026-11-30 · One session through the page: the original drawing, TCN-P's and TCN-EVF's
+
+**Request.** Run a BVH through the two models and export the original and the two corrected BVH files, with a report
+of what happens, the math, the results and their validity, and no invented values; then push everything.
+
+**Why a twin session.** The models read each pod's report and the phone's messages, not a BVH. The seven recordings
+hold the page's BVH files, OptiTrack's files and one phone log, but no pod reports, and the BVH-to-virtual-pod
+converter is not built. So the page-level test of Step 3 brief §8.3 (`mesqsim/learn/through_page.py`) was run with
+both trained networks on one held-out test session, `test_BMLmovi_Subject_12_F_MoSh_v0`: Nov 14's slips (both left-leg pods restarted
+after the box), with the phone zeroed in the T-pose as the procedure asks.
+
+**What was done.**
+- `scripts/make_bvh_output.py` regenerates the session, estimates ε with B0, RIGID+B1, RIGID+GEO, TCN-P and TCN-EVF
+  (kept checkpoints, validation κ scales), and has the page twin draw it five ways: uncorrected, TCN-P, TCN-EVF, the
+  true ε and RIGID+GEO.
+- It writes the BVH files, `estimates.npz`, the figures and `results.json` into `outputs/bvh_output/`. The report
+  `README.md`, `results.json` and `figures/` are copied to `docs/step_3/results/bvh_through_models/`.
+
+**Numbers (this session; `results.json`).**
+- ε median: B0 92.31°, RIGID+B1 31.86°, RIGID+GEO 28.17°,
+  TCN-P 15.37°, TCN-EVF 11.05° (test split: 83.25, 43.25, 29.69, 20.58,
+  10.99).
+- Drawn pod bones against the drawing with the true ε (median angle): original 40.0°,
+  TCN-P 20.6°, TCN-EVF 20.9°,
+  RIGID+GEO 89.8°.
+- The page's Set T-pose came 1.5 s after the phone's
+  requested Zero. It froze the estimates' error of that moment into every later frame: 21.3° for
+  TCN-P and 23.5° for TCN-EVF on average over the pods. So TCN-EVF's better heading barely shows
+  in this drawing.
+
+**Checks.**
+- The uncorrected file is byte for byte the page twin's own drawing.
+- A repeated run, and the run of the script from `scripts/`, gave byte-identical BVH files, figures and estimates.
+- Causality error 0.00° for both models.
+
+**Not in git:** the BVH files and `estimates.npz` (derived from AMASS motion, and over 5 MB each) and the run log
+(home paths).
+

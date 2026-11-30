@@ -1,0 +1,452 @@
+{
+  "banner": "Twin `5de4440cd537`, AMASS motion. Twin parameters: 2 fitted, 10 measured, 2 datasheet, 5 firmware, 59 assumption.",
+  "session": "test_BMLmovi_Subject_12_F_MoSh_v0",
+  "subject": "BMLmovi/Subject_12_F_MoSh",
+  "steps": 18065,
+  "length_min": 9.408333333333333,
+  "slips": {
+    "camera_mismatch_deg": 0.0,
+    "limb_restart": {
+      "pods": [
+        9,
+        10
+      ],
+      "t_s": 27.937453590079137,
+      "what": "left_leg"
+    },
+    "tree_mismatch": false,
+    "zero_at_start": false
+  },
+  "suit": "suit_2026_11_14",
+  "phone_zero": "in the T-pose (on the belt)",
+  "repo_commit": "a08d7a080a2b1cac54b272a0557f2d446e87ad3d",
+  "page_twin": "ported from mesquite-mocap 87d7c3b (mesqsim/twin/page.py)",
+  "config_hash": {
+    "step1": "821e89daf093b7ace3d963d006ec366e10db5d8ba1781653312f493fa75645dd",
+    "twin": "ac143fff619279e517d8e2f4cee7df7e41faaeec914c9b49eaf4d42e0351305d"
+  },
+  "phone_zeros": [
+    {
+      "frame": 60,
+      "t_s": 16.00117186906407,
+      "epoch": 1,
+      "heading_rad": -0.002785921424581088,
+      "requested": false
+    },
+    {
+      "frame": 1260,
+      "t_s": 36.00095040254013,
+      "epoch": 2,
+      "heading_rad": -0.4177624247776983,
+      "requested": true
+    }
+  ],
+  "checkpoints": {
+    "TCN-P": "tcnp_part1_seed0.pt",
+    "TCN-EVF": "evf_part1_seed0.pt"
+  },
+  "kappa_scale": {
+    "TCN-P": 0.6760605908864205,
+    "TCN-EVF": 0.2255521729310526
+  },
+  "phone_to_pod_rad": -1.5707963267948966,
+  "eps_session_stats_deg": {
+    "B0": {
+      "median": 92.31088089693608,
+      "mean": 89.78859297194128,
+      "p95": 142.75247337035682,
+      "n": 247396
+    },
+    "RIGID+B1": {
+      "median": 31.863679981010485,
+      "mean": 37.787201583809704,
+      "p95": 102.4595444022523,
+      "n": 247396
+    },
+    "RIGID+GEO": {
+      "median": 28.16550103805502,
+      "mean": 42.268935232174265,
+      "p95": 143.06798202688785,
+      "n": 247396
+    },
+    "TCN-P": {
+      "median": 15.370359336734337,
+      "mean": 18.70873141632655,
+      "p95": 46.88729141934988,
+      "n": 247396
+    },
+    "TCN-EVF": {
+      "median": 11.054759045085865,
+      "mean": 14.402153291858141,
+      "p95": 34.55422001805164,
+      "n": 247396
+    },
+    "O2": {
+      "median": 0.0,
+      "mean": 0.0,
+      "p95": 0.0,
+      "n": 247396
+    }
+  },
+  "eps_per_pod_median_deg": {
+    "B0": {
+      "Head": 142.69120315840723,
+      "Spine": 26.255452075204115,
+      "HipsAlt": 79.32972388873334,
+      "LeftArm": 49.01824935228178,
+      "LeftForeArm": 70.35570909298283,
+      "LeftHand": 107.83275899335686,
+      "RightArm": 91.04664703251258,
+      "RightForeArm": 38.96020157298021,
+      "RightHand": 77.19744811288207,
+      "LeftUpLeg": 123.49175996755483,
+      "LeftLeg": 115.85998662673855,
+      "LeftFoot": 95.09969494637649,
+      "RightUpLeg": 71.46708332378145,
+      "RightLeg": 106.05022305395612,
+      "RightFoot": 140.03542070343116
+    },
+    "RIGID+B1": {
+      "Head": 59.148724877108464,
+      "Spine": 55.872000846471096,
+      "HipsAlt": 8.516317520875212,
+      "LeftArm": 33.12300353016777,
+      "LeftForeArm": 15.935266712945591,
+      "LeftHand": 30.12848401798445,
+      "RightArm": 13.62993496716496,
+      "RightForeArm": 45.98101152375781,
+      "RightHand": 13.19572420446975,
+      "LeftUpLeg": 43.533595786745956,
+      "LeftLeg": 33.5452266385268,
+      "LeftFoot": 18.510733343063066,
+      "RightUpLeg": 18.140774348629503,
+      "RightLeg": 25.14176943818429,
+      "RightFoot": 58.487545954315266
+    },
+    "RIGID+GEO": {
+      "Head": 25.514252341911774,
+      "Spine": 38.137392839841986,
+      "HipsAlt": 8.516317520875212,
+      "LeftArm": 35.31087255897727,
+      "LeftForeArm": 33.729447860245784,
+      "LeftHand": 38.50092244360314,
+      "RightArm": 12.018058720474025,
+      "RightForeArm": 27.256487543522457,
+      "RightHand": 11.017902550573888,
+      "LeftUpLeg": 43.51303311681297,
+      "LeftLeg": 126.68346466442499,
+      "LeftFoot": 142.36090773160936,
+      "RightUpLeg": 20.977622777851774,
+      "RightLeg": 15.875370214763766,
+      "RightFoot": 17.72276356923382
+    },
+    "TCN-P": {
+      "Head": 18.620244592675995,
+      "Spine": 13.687530453370048,
+      "HipsAlt": 11.622337278954385,
+      "LeftArm": 15.536569835689289,
+      "LeftForeArm": 32.276647150433064,
+      "LeftHand": 22.971259331236258,
+      "RightArm": 23.096514359990085,
+      "RightForeArm": 10.887179390907855,
+      "RightHand": 25.26748205832244,
+      "LeftUpLeg": 18.290318311927905,
+      "LeftLeg": 16.869936815116862,
+      "LeftFoot": 9.737386346653743,
+      "RightUpLeg": 9.246039541800794,
+      "RightLeg": 10.84411764414963,
+      "RightFoot": 15.431142285571006
+    },
+    "TCN-EVF": {
+      "Head": 9.446957116502091,
+      "Spine": 5.375288422380272,
+      "HipsAlt": 9.068065219549469,
+      "LeftArm": 11.606671183295349,
+      "LeftForeArm": 20.693934813590335,
+      "LeftHand": 15.650475957921586,
+      "RightArm": 27.103392696710117,
+      "RightForeArm": 9.00187300518456,
+      "RightHand": 27.99109877754298,
+      "LeftUpLeg": 10.104540026431422,
+      "LeftLeg": 15.864434898687119,
+      "LeftFoot": 4.985085948370035,
+      "RightUpLeg": 4.081860650473891,
+      "RightLeg": 10.420472731421928,
+      "RightFoot": 8.499002104475041
+    },
+    "O2": {
+      "Head": 0.0,
+      "Spine": 0.0,
+      "HipsAlt": 0.0,
+      "LeftArm": 0.0,
+      "LeftForeArm": 0.0,
+      "LeftHand": 0.0,
+      "RightArm": 0.0,
+      "RightForeArm": 0.0,
+      "RightHand": 0.0,
+      "LeftUpLeg": 0.0,
+      "LeftLeg": 0.0,
+      "LeftFoot": 0.0,
+      "RightUpLeg": 0.0,
+      "RightLeg": 0.0,
+      "RightFoot": 0.0
+    }
+  },
+  "coverage_scaled": {
+    "TCN-P": {
+      "0.68": 0.7152096234377273,
+      "0.95": 0.9835243900467268
+    },
+    "TCN-EVF": {
+      "0.68": 0.7392601335510679,
+      "0.95": 0.9758605636307782
+    }
+  },
+  "uncertain_share": {
+    "TCN-P": 0.31485553525521837,
+    "TCN-EVF": 0.0771960743100131
+  },
+  "causality_error_deg": {
+    "TCN-P": 0.0,
+    "TCN-EVF": 0.0
+  },
+  "page_times_s": {
+    "set_tpose_s": 37.5,
+    "record_on_s": 39.0,
+    "record_off_s": 566.25
+  },
+  "tpose_step": 1144,
+  "tpose_step_time_s": 37.5,
+  "signed_error_at_tpose_deg": {
+    "RIGID+GEO": {
+      "Head": 124.91182441125845,
+      "Spine": 45.28490360467533,
+      "HipsAlt": 83.75233284801912,
+      "LeftArm": 43.850605452720174,
+      "LeftForeArm": 66.83707579124463,
+      "LeftHand": 82.70756340058506,
+      "RightArm": 105.40969350115842,
+      "RightForeArm": 46.053720142795314,
+      "RightHand": 80.85920558800807,
+      "LeftUpLeg": 117.87415174180403,
+      "LeftLeg": 101.77696515859041,
+      "LeftFoot": 88.15639425906738,
+      "RightUpLeg": 75.6748241737129,
+      "RightLeg": 99.33196666551245,
+      "RightFoot": 121.56078418060484
+    },
+    "TCN-P": {
+      "Head": -4.528732849998223,
+      "Spine": -9.319194569557498,
+      "HipsAlt": -27.189941727482456,
+      "LeftArm": -2.0204582513568763,
+      "LeftForeArm": -29.74428431448869,
+      "LeftHand": -67.71017736220142,
+      "RightArm": -17.7124122548473,
+      "RightForeArm": 21.073998512947004,
+      "RightHand": 56.38677559770093,
+      "LeftUpLeg": 4.908324445519188,
+      "LeftLeg": -36.92712503488348,
+      "LeftFoot": -3.9443349682657236,
+      "RightUpLeg": -6.9648829956614895,
+      "RightLeg": -9.379585225324325,
+      "RightFoot": -22.048666892991967
+    },
+    "TCN-EVF": {
+      "Head": -14.000459634058819,
+      "Spine": -14.295425611885875,
+      "HipsAlt": -31.4198737936685,
+      "LeftArm": 10.064380922995774,
+      "LeftForeArm": -23.904134289004332,
+      "LeftHand": -64.63275360369421,
+      "RightArm": -27.48535407476247,
+      "RightForeArm": -6.366671870445608,
+      "RightHand": 43.186230267650615,
+      "LeftUpLeg": -2.913507839635874,
+      "LeftLeg": -48.542799628956296,
+      "LeftFoot": -15.86718314465599,
+      "RightUpLeg": -7.3539990780844615,
+      "RightLeg": -11.02466014695817,
+      "RightFoot": -31.74517431581263
+    }
+  },
+  "eps_stats_from_1_min_after_tpose_deg": {
+    "RIGID+GEO": {
+      "median": 26.657063113111818,
+      "mean": 39.31446697234385,
+      "p95": 141.5161030260632,
+      "n": 211110
+    },
+    "TCN-P": {
+      "median": 15.551102098554988,
+      "mean": 18.46012503117368,
+      "p95": 44.76143472565815,
+      "n": 211110
+    },
+    "TCN-EVF": {
+      "median": 10.929842917533215,
+      "mean": 13.127634328848186,
+      "p95": 32.67271725434463,
+      "n": 211110
+    }
+  },
+  "page_measures": {
+    "original (no correction)": {
+      "phi3_LeftLeg_err_deg": -49.297845226162764,
+      "phi3_RightLeg_err_deg": -6.536479027156702,
+      "phi7_err_deg": 4.148951929040649,
+      "phi7_drawn_deg": -0.8204863636630222,
+      "phi7_truth_deg": -4.969438292703671,
+      "root_height_cm": 95.28633967570437
+    },
+    "TCN-P": {
+      "phi3_LeftLeg_err_deg": 16.794460279100917,
+      "phi3_RightLeg_err_deg": 15.942306816916869,
+      "phi7_err_deg": -10.888384248345432,
+      "phi7_drawn_deg": -16.52144157595228,
+      "phi7_truth_deg": -5.633057327606849,
+      "root_height_cm": 95.28633967570437
+    },
+    "TCN-EVF": {
+      "phi3_LeftLeg_err_deg": 2.116893284143913,
+      "phi3_RightLeg_err_deg": 12.391374878633911,
+      "phi7_err_deg": -22.172087365636898,
+      "phi7_drawn_deg": -27.805144693243747,
+      "phi7_truth_deg": -5.633057327606849,
+      "root_height_cm": 95.28633967570437
+    },
+    "true \u03b5 (O2, reference)": {
+      "phi3_LeftLeg_err_deg": -19.78446861189755,
+      "phi3_RightLeg_err_deg": -18.942752819387096,
+      "phi7_err_deg": 2.103175193361608,
+      "phi7_drawn_deg": -3.5298821342452413,
+      "phi7_truth_deg": -5.633057327606849,
+      "root_height_cm": 95.28633967570437
+    },
+    "RIGID+GEO (best baseline, reference)": {
+      "phi3_LeftLeg_err_deg": 21.47831483381225,
+      "phi3_RightLeg_err_deg": -95.08983468764461,
+      "phi7_err_deg": 37.86602288500657,
+      "phi7_drawn_deg": 32.82706026109091,
+      "phi7_truth_deg": -5.0389626239156655,
+      "root_height_cm": 95.28633967570437
+    }
+  },
+  "drawn_vs_true_heading_median_deg": {
+    "original (no correction)": {
+      "Head": 24.556111369847343,
+      "Spine": 27.49836291902959,
+      "LeftArm": 115.91535419314275,
+      "LeftForeArm": 133.02766303462283,
+      "LeftHand": 137.87678569539338,
+      "RightArm": 147.754345405881,
+      "RightForeArm": 133.93083012237616,
+      "RightHand": 155.73216397537374,
+      "LeftUpLeg": 15.553854200239986,
+      "LeftLeg": 22.22920302094713,
+      "LeftFoot": 11.608871080610768,
+      "RightUpLeg": 21.485057000401923,
+      "RightLeg": 21.143769565535557,
+      "RightFoot": 33.42942576311229,
+      "all pod bones": 40.049898843484385
+    },
+    "TCN-P": {
+      "Head": 22.710541603680593,
+      "Spine": 22.80296579848045,
+      "LeftArm": 16.40698558686332,
+      "LeftForeArm": 51.289820464336145,
+      "LeftHand": 77.08961601947506,
+      "RightArm": 24.223531767485895,
+      "RightForeArm": 21.09489544780582,
+      "RightHand": 62.04578059111039,
+      "LeftUpLeg": 14.802739143808088,
+      "LeftLeg": 22.855940668471654,
+      "LeftFoot": 13.999133418150532,
+      "RightUpLeg": 15.958639094425848,
+      "RightLeg": 3.756566287642389,
+      "RightFoot": 8.768586394522753,
+      "all pod bones": 20.568743058862694
+    },
+    "TCN-EVF": {
+      "Head": 22.888017637307527,
+      "Spine": 17.630130550295807,
+      "LeftArm": 10.90938831067389,
+      "LeftForeArm": 37.04005995949889,
+      "LeftHand": 68.91617148593711,
+      "RightArm": 32.601436253234695,
+      "RightForeArm": 9.57125606363093,
+      "RightHand": 55.51275821543723,
+      "LeftUpLeg": 11.505674680090694,
+      "LeftLeg": 34.76024653375288,
+      "LeftFoot": 17.06166765697297,
+      "RightUpLeg": 9.717084899837708,
+      "RightLeg": 3.9330584304846594,
+      "RightFoot": 24.83239789683925,
+      "all pod bones": 20.940948438047453
+    },
+    "RIGID+GEO (best baseline, reference)": {
+      "Head": 104.02728770642159,
+      "Spine": 80.94758241234904,
+      "LeftArm": 66.05074223226032,
+      "LeftForeArm": 81.09331520554858,
+      "LeftHand": 96.47118168428533,
+      "RightArm": 104.68924479176795,
+      "RightForeArm": 58.2346225482588,
+      "RightHand": 81.03782133851684,
+      "LeftUpLeg": 76.30788456419123,
+      "LeftLeg": 122.72275083339557,
+      "LeftFoot": 120.53296856736179,
+      "RightUpLeg": 89.09701080340591,
+      "RightLeg": 104.43793330412319,
+      "RightFoot": 109.69171067286373,
+      "all pod bones": 89.84441654537525
+    }
+  },
+  "bvh": {
+    "frames": 15978,
+    "frame_time_s": 0.03333333333333333,
+    "duration_s": 532.6,
+    "joints": 22,
+    "pod_bones_in_file": [
+      "Head",
+      "Spine",
+      "LeftArm",
+      "LeftForeArm",
+      "LeftHand",
+      "RightArm",
+      "RightForeArm",
+      "RightHand",
+      "LeftUpLeg",
+      "LeftLeg",
+      "LeftFoot",
+      "RightUpLeg",
+      "RightLeg",
+      "RightFoot"
+    ]
+  },
+  "files": {
+    "original (no correction)": {
+      "file": "1_original_no_correction.bvh",
+      "bytes": 15177620
+    },
+    "TCN-P": {
+      "file": "2_tcn_p.bvh",
+      "bytes": 15153854
+    },
+    "TCN-EVF": {
+      "file": "3_tcn_evf.bvh",
+      "bytes": 15140814
+    },
+    "true \u03b5 (O2, reference)": {
+      "file": "reference/true_heading_O2.bvh",
+      "bytes": 15122631
+    },
+    "RIGID+GEO (best baseline, reference)": {
+      "file": "reference/baseline_rigid_geo.bvh",
+      "bytes": 15253804
+    }
+  },
+  "original_equals_page_twin_output": true,
+  "runtime_s": 415.23156600699997,
+  "python": "3.11.15"
+}
